@@ -1,21 +1,21 @@
 # Handoff
 
-_Last updated: 2026-12-24T22:45-05:00 · Tool: Claude Code · Branch: sprint/01-standards-migration_
+_Last updated: 2026-12-24T22:55-05:00 · Tool: Claude Code · Branch: sprint/01-standards-migration_
 
 Rewritten at the end of every working session, so the next session (in any tool) can carry on.
 History lives in the sprint file's checkpoints; this file only says where things stand now.
 
 ## Active task
 
-Sprint 01, the dev-standards migration. `docs/scrum/KANBAN.md` shows which item is in progress.
+None. Sprint 01, the dev-standards migration, is finished and waiting to be merged.
 
 ## Current state
 
-See the sprint file's Items table for what is finished.
+All seven items are done on `sprint/01-standards-migration`, and the review passed. The version is 0.2.0.
 
 ## In flight
 
-The rest of sprint 01, in the order of its Items table.
+Nothing.
 
 ## Tried and rejected
 
@@ -23,8 +23,12 @@ The rest of sprint 01, in the order of its Items table.
 
 ## Next steps
 
-1. Finish the item in progress, then follow "Working the sprint" in `AGENTS.md`.
+1. Once the pull request is merged, tag the merge commit on `main` as `v0.2.0`. If tags cannot be pushed, give the user the commands.
+2. Record the user's answer on the specification (D-012) and on backlog items B-008 to B-015.
+3. Turn the new entries in `docs/scrum/IDEAS.md` into backlog items, then plan sprint 02 from the approved items.
 
 ## Waiting on the user
 
+- Merging the sprint 01 pull request, with a merge commit
 - The 16 past version tags, `v0.0.2` to `v0.1.8` (D-002)
+- Approval of `docs/SPEC.md` and of backlog items B-008 to B-015
