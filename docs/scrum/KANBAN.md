@@ -28,7 +28,6 @@ In the current sprint plan, not started yet.
 
 | ID | Backlog item | Sprint |
 | --- | --- | --- |
-| B-002 | Project documents | 01 |
 | B-003 | Formatter and linter setup | 01 |
 | B-005 | Test setup | 01 |
 | B-004 | Code formatting | 01 |
@@ -41,7 +40,7 @@ Being worked on its task branch.
 
 | ID | Backlog item | Detail |
 | --- | --- | --- |
-| B-001 | Dev standards setup | On `chore/dev-standards-setup` |
+| B-002 | Project documents | On `docs/project-documents` |
 
 ## Blocked / needs decision
 
@@ -58,7 +57,7 @@ Squash merged into the sprint branch. Waiting for the sprint review, or for a ch
 
 | ID | Backlog item | Verification needed |
 | --- | --- | --- |
-| — | Nothing here | |
+| B-001 | Dev standards setup | Sprint review |
 
 ## Done
 
