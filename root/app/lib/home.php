@@ -142,7 +142,7 @@ function home_area_name(int $areaId): ?string
 }
 
 /**
- * Open tasks that are overdue or due in the next 7 days.
+ * Open tasks that are overdue, due in the next 7 days, or in a date range that is open now.
  *
  * @return array{list<array<string, mixed>>, int} the tasks to list, and how many there are in all
  */
@@ -151,7 +151,7 @@ function home_week_tasks(): array
     $from = "FROM tasks t
              LEFT JOIN plants p ON p.id = t.plant_id
              LEFT JOIN locations l ON l.id = p.location_id
-            WHERE t.status = 'pending' AND t.due_date <= :until
+            WHERE t.status = 'pending' AND (t.due_date <= :until OR t.opens_on IS NOT NULL)
               AND (t.plant_id IS NULL OR p.status = 'active')";
     $until = ['until' => date('Y-m-d', strtotime('+6 days'))];
 

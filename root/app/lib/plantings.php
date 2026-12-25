@@ -6,6 +6,8 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/tasks.php';
 
+const EARLY_DAYS = 60; // planting this long before a seeding range opens still counts for that range
+
 /**
  * The growing times from the plant form, by column name.
  *
@@ -39,57 +41,185 @@ function plantings(int $plantId): array
 /**
  * Add a planted date, change one when $id is set, or remove it when $plantedOn is null. The plant's tasks move with it.
  *
- * @throws FormError when the date or the plant is not valid
+ * @param int $taskId the seeding task that a new date completes, or 0 to find it by the date
+ * @throws FormError when the date, the plant or the task is not valid
  */
-function save_planting(int $id, int $plantId, ?string $plantedOn): void
+function save_planting(int $id, int $plantId, ?string $plantedOn, int $taskId = 0): void
 {
     if (!find_row('plants', $plantId))
     {
         throw new FormError('This plant no longer exists.');
     }
-    if ($id !== 0 && (find_row('plantings', $id)['plant_id'] ?? null) !== $plantId)
+    $planting = $id === 0 ? null : find_row('plantings', $id);
+    if ($id !== 0 && ($planting['plant_id'] ?? null) !== $plantId)
     {
         throw new FormError('This planted date no longer exists.');
     }
-    if ($plantedOn === null)
-    {
-        if ($id === 0)
-        {
-            throw new FormError('Please enter the date it was planted.');
-        }
-    }
-    else
+    if ($plantedOn !== null)
     {
         refuse_future_date($plantedOn);
     }
-    in_transaction(function () use ($id, $plantId, $plantedOn)
+    elseif (!$planting)
     {
-        if ($plantedOn === null)
+        throw new FormError('Please enter the date it was planted.');
+    }
+    in_transaction(function () use ($planting, $plantId, $plantedOn, $taskId)
+    {
+        if (!$planting)
         {
-            db()->prepare('DELETE FROM plantings WHERE id = ?')->execute([$id]);
+            mark_planted($plantId, $plantedOn, $taskId);
+        }
+        elseif ($plantedOn === null)
+        {
+            remove_planting($planting);
         }
         else
         {
-            save_row('plantings', $id, ['plant_id' => $plantId, 'planted_on' => $plantedOn]);
+            save_row('plantings', $planting['id'], ['planted_on' => $plantedOn]);
         }
         reschedule_plant($plantId);
     });
 }
 
 /**
- * What the form for a new planted date starts with.
+ * Record a new planted date, completing the seeding task it belongs to if there is one.
  *
- * @return array<string, int|string>
+ * @throws FormError when $taskId is not an open seeding task of this plant
  */
-function planting_form_values(int $plantId): array
+function mark_planted(int $plantId, string $plantedOn, int $taskId): void
 {
-    return ['plant_id' => $plantId, 'planted_on' => date('Y-m-d')];
+    if ($taskId !== 0)
+    {
+        $task = find_row('tasks', $taskId);
+        if (!$task || $task['plant_id'] !== $plantId || !records_planting($task) || $task['status'] === 'completed')
+        {
+            throw new FormError('This task was already completed or changed.');
+        }
+    }
+    else
+    {
+        $task = seeding_task($plantId);
+        // An earlier date is an earlier season's, which leaves this season's task open.
+        if ($task && $plantedOn < days_after($task['opens_on'], -EARLY_DAYS))
+        {
+            $task = null;
+        }
+    }
+    if ($task)
+    {
+        complete_task($task['id'], $plantedOn);
+        return;
+    }
+    save_row('plantings', 0, ['plant_id' => $plantId, 'planted_on' => $plantedOn]);
 }
 
-/** A stored date in words, or an empty string when there is none. */
-function show_date(?string $date): string
+/**
+ * Remove a planted date that was saved by mistake, and reopen the task that recorded it where that is still possible.
+ *
+ * @param array<string, mixed> $planting
+ */
+function remove_planting(array $planting): void
 {
-    return $date ? date('M j, Y', strtotime($date)) : '';
+    if ($planting['task_id'] !== null && can_reopen($planting['task_id']))
+    {
+        reopen_task($planting['task_id']);
+    }
+    db()->prepare('DELETE FROM plantings WHERE id = ?')->execute([$planting['id']]);
+}
+
+/**
+ * The open task that the app made from the plant's seeding dates, or null when there is none.
+ *
+ * @return array<string, mixed>|null
+ */
+function seeding_task(int $plantId): ?array
+{
+    $query = db()->prepare("SELECT * FROM tasks WHERE plant_id = ? AND from_plant = 1 AND status <> 'completed'");
+    $query->execute([$plantId]);
+    return $query->fetch() ?: null;
+}
+
+/** The series of the seeding tasks that a plant already completed, or null when there are none. */
+function seeding_series(int $plantId): ?int
+{
+    $query = db()->prepare('SELECT MAX(series_id) FROM tasks WHERE plant_id = ? AND from_plant = 1');
+    $query->execute([$plantId]);
+    return $query->fetchColumn() ?: null;
+}
+
+/** Add, change or remove the plant's seeding task to match its seeding dates, after the plant was saved. */
+function update_seeding_task(int $plantId): void
+{
+    $plant = find_row('plants', $plantId);
+    $task = seeding_task($plantId);
+    if ($plant['seed_from'] === null || is_seeded($plant))
+    {
+        db()->prepare('DELETE FROM tasks WHERE id = ?')->execute([$task['id'] ?? 0]);
+        return;
+    }
+    $dates = [
+        'schedule' => $plant['seed_yearly'] ? 'yearly' : 'range',
+        'range_from' => $plant['seed_from'],
+        'range_until' => $plant['seed_until'],
+    ];
+    $values = ['title' => 'Plant ' . $plant['name']];
+    if (!$task || array_intersect_key($task, $dates) != $dates)
+    {
+        $values += $dates + [
+            'status' => 'pending',
+            'opens_on' => $plant['seed_yearly'] ? next_seeding($plant) : $plant['seed_from'],
+        ];
+    }
+    if (!$task)
+    {
+        $values += ['task_type' => 'seed', 'plant_id' => $plantId, 'from_plant' => 1];
+    }
+    $id = save_row('tasks', $task['id'] ?? 0, $values);
+    // Every season shares one series, so that reopening an earlier one never leaves two open tasks.
+    save_row('tasks', $id, ['series_id' => $task['series_id'] ?? seeding_series($plantId) ?? $id]);
+    reschedule($id);
+}
+
+/**
+ * Whether a plant with seeding dates for one season only was already planted for them.
+ *
+ * @param array<string, mixed> $plant
+ */
+function is_seeded(array $plant): bool
+{
+    if ($plant['seed_yearly'])
+    {
+        return false;
+    }
+    $newest = newest_planting($plant['id']);
+    return $newest !== null && $newest['planted_on'] >= days_after($plant['seed_from'], -EARLY_DAYS);
+}
+
+/**
+ * The day a plant's yearly range opens next, leaving out the season it was last planted in.
+ *
+ * @param array<string, mixed> $plant
+ */
+function next_seeding(array $plant): string
+{
+    $year = first_season($plant['seed_from'], $plant['seed_until'], date('Y-m-d'));
+    $plantedOn = newest_planting($plant['id'])['planted_on'] ?? '';
+    while ($plantedOn >= days_after(same_day_in($plant['seed_from'], $year), -EARLY_DAYS))
+    {
+        $year++;
+    }
+    return same_day_in($plant['seed_from'], $year);
+}
+
+/**
+ * What the form for a new planted date starts with.
+ *
+ * @param int $taskId the seeding task that it completes, if any
+ * @return array<string, int|string>
+ */
+function planting_form_values(int $plantId, int $taskId = 0): array
+{
+    return ['plant_id' => $plantId, 'planted_on' => date('Y-m-d'), 'task_id' => $taskId];
 }
 
 /** A length of time in words, or an empty string when there is none. */
@@ -114,8 +244,6 @@ function show_seed_range(array $plant): string
     {
         return '';
     }
-    $format = $plant['seed_yearly'] ? 'M j' : 'M j, Y';
-    $from = date($format, strtotime($plant['seed_from']));
-    $until = date($format, strtotime($plant['seed_until']));
-    return ($from === $until ? $from : "$from to $until") . ($plant['seed_yearly'] ? ', every year' : '');
+    $yearly = (bool) $plant['seed_yearly'];
+    return show_range($plant['seed_from'], $plant['seed_until'], $yearly) . ($yearly ? ', every year' : '');
 }

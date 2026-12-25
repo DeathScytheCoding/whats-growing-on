@@ -35,6 +35,8 @@
 | D-015 | 2026-12-24 | Sprint 02 plan approved; S02-Q1 to S02-Q6 as recommended | This accepts D-012 and D-014, and makes B-012 to B-015 and B-020 to B-024 ready for later sprints | User | Accepted | Sprint 02, `docs/SPEC.md`, `docs/scrum/` |
 | D-016 | 2026-12-24 | A repeating task added to a plant that is already growing starts at its next date. Dates from before the task was set up are not due | Otherwise adding tasks to an existing garden would fill the to-do list with overdue ones | Agent | Accepted | F-12, B-009 |
 | D-017 | 2026-12-24 | Only the last time a repeating task was done can be reopened, and only until its plant is planted again | Reopening an older one would leave two open tasks | Agent | Accepted | F-4, F-12, B-009 |
+| D-018 | 2026-12-24 | The homepage's to-do list also shows tasks whose date range is open, even when it closes later than this week | Otherwise a seeding task would stay hidden there until its last week | Agent | Accepted | F-7, F-13, B-010 |
+| D-019 | 2026-12-24 | Marking a plant as planted up to 60 days before its seeding range opens counts for that range | Planting a little early should not be asked for again; an older date belongs to an earlier season | Agent | Accepted | F-13, B-010 |
 
 ## Decision records
 

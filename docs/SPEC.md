@@ -42,7 +42,7 @@ Home gardeners who run the app themselves and open it in a browser on a computer
 | F-4 | Tasks can be added, edited, completed and reopened, with a title, description, type, plant and due date. Completing a water or fertilize task updates the plant's last watered or fertilized date, and reopening it restores the earlier one | MUST |
 | F-5 | Each plant has a log of dated entries with height, width, a picture and notes, which can be added, edited and deleted | MUST |
 | F-6 | The homepage shows plants or areas, 8 to a page, and opens on areas when there are more than 8 plants. Plant cards show the height, picture, next task, and when the plant was last watered and fertilized | MUST |
-| F-7 | The homepage sidebar lists up to 7 tasks that are overdue or due within the week, and how many more there are | MUST |
+| F-7 | The homepage sidebar lists up to 7 tasks that are overdue, due within the week or in a date range that is open now (D-018), and how many more there are | MUST |
 | F-8 | The homepage shows today's weather for the saved location, and the weather page shows 7 days | MUST |
 | F-9 | Sizes, temperatures and rainfall are shown in the preferred units | MUST |
 | F-10 | The database is created and updated when the container starts, without losing data | MUST |

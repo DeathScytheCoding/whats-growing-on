@@ -121,6 +121,20 @@ function opens_form(string $form, array $values = []): string
 }
 
 refresh_tasks();
+/**
+ * The button that edits a task. A plant's own seeding task is changed on the plant.
+ *
+ * @param array<string, mixed> $task
+ * @param array<int, array<string, mixed>> $plantRows every plant, by id
+ */
+function edit_task_button(array $task, array $plantRows): void
+{
+    $form = $task['from_plant']
+        ? opens_form('plant', $plantRows[$task['plant_id']] ?? find_row('plants', $task['plant_id']) ?? [])
+        : opens_form('task', task_form_values($task));
+    ?><button <?= $form ?> class="btn btn-outline-secondary btn-sm"><?= $task['from_plant'] ? 'Edit plant' : 'Edit' ?></button><?php
+}
+
 $csrf = csrf_token();
 
 // The view being looked at: everything, one area (0 means "no area"), or one plant.
@@ -161,10 +175,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST')
                     'location_id' => posted_reference('location_id', 'locations'),
                     'notes' => posted('notes', 5000),
                 ] + posted_growing_times());
+                update_seeding_task($savedId);
                 reschedule_plant($savedId);
                 break;
             case 'save_planting':
-                save_planting($id, (int) posted('plant_id'), posted_date('planted_on'));
+                save_planting($id, (int) posted('plant_id'), posted_date('planted_on'), (int) posted('task_id'));
                 break;
             case 'save_task':
                 $type = posted('task_type') ?? 'general';
@@ -184,6 +199,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST')
                 break;
             case 'complete_task':
                 complete_task((int) ($_POST['task_id'] ?? 0));
+                break;
+            case 'skip_task':
+                skip_task((int) ($_POST['task_id'] ?? 0));
                 break;
             case 'reopen_task':
                 reopen_task((int) ($_POST['task_id'] ?? 0));
@@ -302,6 +320,10 @@ elseif (!$openForm && is_string($_GET['taskId'] ?? null) && ctype_digit($_GET['t
     {
         $notice = COMPLETED_TASK_MESSAGE;
     }
+    elseif ($task && records_planting($task))
+    {
+        $openForm = ['planting', planting_form_values($task['plant_id'], $task['id']), null];
+    }
     elseif ($task)
     {
         $openForm = ['task', task_form_values($task), null];
@@ -309,6 +331,7 @@ elseif (!$openForm && is_string($_GET['taskId'] ?? null) && ctype_digit($_GET['t
 }
 
 $today = date('Y-m-d');
+$plantRows = array_column($allPlants, null, 'id');
 $plantings = $plant ? plantings($plant['id']) : [];
 $newPlant = $area ? ['location_id' => $area['id']] : [];
 $newTask = $plant ? ['plant_id' => $plant['id']] : [];
@@ -466,13 +489,26 @@ $newTask = $plant ? ['plant_id' => $plant['id']] : [];
                 <div class="small text-secondary"><?= nl2br(h($task['description'])) ?></div>
 <?php endif; ?>
               </div>
-              <button <?= opens_form('task', task_form_values($task)) ?> class="btn btn-outline-secondary btn-sm">Edit</button>
+              <?php edit_task_button($task, $plantRows); ?>
+
+<?php if ($task['range_from'] !== null): ?>
+              <form method="post" action="<?= h(page_url($view)) ?>" data-confirm="Skip &quot;<?= h($task['title']) ?>&quot;<?= $task['schedule'] === 'yearly' ? ' this year' : '' ?>?">
+                <input type="hidden" name="csrf" value="<?= h($csrf) ?>">
+                <input type="hidden" name="action" value="skip_task">
+                <input type="hidden" name="task_id" value="<?= h($task['id']) ?>">
+                <button class="btn btn-outline-secondary btn-sm"><?= $task['schedule'] === 'yearly' ? 'Skip this year' : 'Skip' ?></button>
+              </form>
+<?php endif; ?>
+<?php if (records_planting($task)): ?>
+              <button <?= opens_form('planting', planting_form_values($task['plant_id'], $task['id'])) ?> class="btn btn-primary btn-sm">Mark as planted</button>
+<?php else: ?>
               <form method="post" action="<?= h(page_url($view)) ?>">
                 <input type="hidden" name="csrf" value="<?= h($csrf) ?>">
                 <input type="hidden" name="action" value="complete_task">
                 <input type="hidden" name="task_id" value="<?= h($task['id']) ?>">
                 <button class="btn btn-primary btn-sm">Complete</button>
               </form>
+<?php endif; ?>
             </li>
 <?php endforeach; ?>
           </ul>
@@ -494,7 +530,8 @@ $newTask = $plant ? ['plant_id' => $plant['id']] : [];
                   </div>
                   <div class="small text-secondary"><?= h(show_schedule($task)) ?></div>
                 </div>
-                <button <?= opens_form('task', task_form_values($task)) ?> class="btn btn-outline-secondary btn-sm">Edit</button>
+                <?php edit_task_button($task, $plantRows); ?>
+
               </li>
 <?php endforeach; ?>
             </ul>
@@ -683,7 +720,7 @@ function form_end(): void
                   <input class="form-control" id="plant-seed-until" name="seed_until" type="date" aria-describedby="plant-seed-help">
                 </div>
               </div>
-              <div class="form-text" id="plant-seed-help">Leave the last day blank for a single date.</div>
+              <div class="form-text" id="plant-seed-help">Leave the last day blank for a single date. A task to plant it appears on the first day.</div>
               <div class="form-check mt-2">
                 <input class="form-check-input" id="plant-seed-yearly" name="seed_yearly" type="checkbox" value="1">
                 <label class="form-check-label" for="plant-seed-yearly">Every year</label>
@@ -697,6 +734,7 @@ function form_end(): void
 
 <?php form_start('planting', $csrf, $view, 'When was it planted?'); ?>
             <input type="hidden" name="plant_id">
+            <input type="hidden" name="task_id">
             <div>
               <label class="form-label" for="planting-date">Date planted</label>
               <input class="form-control" id="planting-date" name="planted_on" type="date" aria-describedby="planting-help">
@@ -738,6 +776,16 @@ function form_end(): void
             <div class="mb-3" data-shown-for="once">
               <label class="form-label" for="task-due">Due date</label>
               <input class="form-control" id="task-due" name="due_date" type="date">
+            </div>
+            <div class="row mb-3" data-shown-for="yearly">
+              <div class="col">
+                <label class="form-label" for="task-range-from">First day</label>
+                <input class="form-control" id="task-range-from" name="range_from" type="date" required>
+              </div>
+              <div class="col">
+                <label class="form-label" for="task-range-until">Last day</label>
+                <input class="form-control" id="task-range-until" name="range_until" type="date">
+              </div>
             </div>
             <div class="mb-3" data-shown-for="offsets">
               <label class="form-label" for="task-start-at">Starts at</label>
