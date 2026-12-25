@@ -6,6 +6,14 @@ This project uses [semantic versioning](https://semver.org).
 Versions up to 0.1.8 were written down afterwards, from the commits. Their names in the commits have a leading zero from 0.1.1 on,
 such as "v0.1.08" for 0.1.8.
 
+## [0.4.0] - 2026-12-25
+
+### Added
+
+- One message a day with everything that needs doing, sent through your own ntfy server or ntfy.sh at a time you choose
+- Notification settings, with a button that sends a test message and says what went wrong if it fails
+- Buttons to delete plants, areas and tasks. The app says what else goes before you confirm
+
 ## [0.3.0] - 2026-12-24
 
 ### Added
