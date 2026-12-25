@@ -1,0 +1,32 @@
+.plant-facts
+{
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.25rem 0.75rem;
+}
+
+.plant-facts dt
+{
+  font-weight: 600;
+}
+
+.plant-facts dd
+{
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.card .card_img,
+.no-picture
+{
+  height: 200px;
+}
+
+.no-picture
+{
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #e6f4e6;
+  color: #2f6b2f;
+}
