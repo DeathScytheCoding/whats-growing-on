@@ -2,10 +2,10 @@
 
 | Field | Value |
 | --- | --- |
-| Status | Planned |
+| Status | In progress |
 | Branch | `sprint/03-reminders-and-deleting`, cut from `main` at `399f9fe` |
 | Planned | 2026-12-25 |
-| Approved | not yet (record the approval as a decision) |
+| Approved | 2026-12-25 (D-022) |
 | Review passed | not yet |
 | Version | v0.3.0 → v0.4.0 |
 | Points | planned 13 (capacity about 20); completed: filled in at the review |
@@ -49,34 +49,34 @@ Work in this order. Status is tracked on `KANBAN.md`; this table records what pr
 
 ## Acceptance criteria
 
-Copied from the backlog when the sprint is planned, then ticked during the review. Criteria marked "Proposed" are new in this plan.
+Copied from the backlog when the sprint is planned, then ticked during the review. Criteria marked "Approved" were added with this plan.
 
 ### B-012 ntfy settings
 
 - [ ] A server address and topic can be saved, for a private server or for ntfy.sh
 - [ ] A test message reaches the topic, and a failure shows what went wrong
-- [ ] Proposed (S03-Q3): a server that needs an access token works with one, and no page ever shows the saved token
-- [ ] Proposed (S03-Q3): an invalid address or topic is refused with a reason, and the app suggests a random topic
-- [ ] Proposed: the daily message can be turned off without losing the settings, and nothing is sent until it is set up
+- [ ] Approved 2026-12-25 (S03-Q3): a server that needs an access token works with one, and no page ever shows the saved token
+- [ ] Approved 2026-12-25 (S03-Q3): an invalid address or topic is refused with a reason, and the app suggests a random topic
+- [ ] Approved 2026-12-25: the daily message can be turned off without losing the settings, and nothing is sent until it is set up
 
 ### B-013 Daily ntfy list
 
 - [ ] The message is sent once a day, as one list and not one message per task
 - [ ] Restarting the container does not send the same day's list twice
 - [ ] With three tasks due, one message lists all three (AC-12)
-- [ ] Proposed (S03-Q1): the list holds overdue tasks, tasks due today and seeding ranges that open or close today, and nothing is sent when there are none
-- [ ] Proposed (S03-Q2): the list is sent at the chosen time in the container's time zone, without anyone opening the app
-- [ ] Proposed (S03-Q2): after a failure it is tried again the same day, and the reason is in the container's log
-- [ ] Proposed: a list too long for one message is shortened, and says how many more tasks there are
-- [ ] Proposed (S03-Q4): tapping the message opens the app when its address is set
+- [ ] Approved 2026-12-25 (S03-Q1): the list holds overdue tasks, tasks due today and seeding ranges that open or close today, and nothing is sent when there are none
+- [ ] Approved 2026-12-25 (S03-Q2): the list is sent at the chosen time in the container's time zone, without anyone opening the app
+- [ ] Approved 2026-12-25 (S03-Q2): after a failure it is tried again the same day, and the reason is in the container's log
+- [ ] Approved 2026-12-25: a list too long for one message is shortened, and says how many more tasks there are
+- [ ] Approved 2026-12-25 (S03-Q4): tapping the message opens the app when its address is set
 
 ### B-014 Plant, area and task deletion
 
 - [ ] Deleting asks first and says what else will be removed
 - [ ] Deleting a plant removes its tasks, its log and its picture files
 - [ ] Deleting an area keeps its plants, which then have no area
-- [ ] Proposed (S03-Q5): deleting a repeating task stops it, and its completed tasks stay
-- [ ] Proposed (S03-Q5): a completed one-time task can be deleted, and the plant's last watered and fertilized dates stay
+- [ ] Approved 2026-12-25 (S03-Q5): deleting a repeating task stops it, and its completed tasks stay
+- [ ] Approved 2026-12-25 (S03-Q5): a completed one-time task can be deleted, and the plant's last watered and fertilized dates stay
 
 ## Risks and dependencies
 

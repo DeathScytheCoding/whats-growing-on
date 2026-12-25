@@ -3,9 +3,9 @@
 | | |
 | --- | --- |
 | **Purpose** | The source of truth for what this project is, what it must do, and how we know it works |
-| **Version** | 1.1 |
-| **Date** | 2026-12-24 |
-| **Status** | In development. Approved on 2026-12-24 (D-012, D-015); 1.1 adds the details of D-014 |
+| **Version** | 1.2 |
+| **Date** | 2026-12-25 |
+| **Status** | In development. Approved on 2026-12-24 (D-012, D-015); 1.1 adds the details of D-014, and 1.2 those of D-021 |
 
 ## How to use this document
 
@@ -57,8 +57,8 @@ Approved on 2026-12-24 (D-015), except those marked **[LATER]**.
 
 | ID | Requirement | Level |
 | --- | --- | --- |
-| F-15 | The app sends one daily list of tasks through ntfy (D-009, D-010) | SHOULD |
-| F-16 | Plants, areas and tasks can be deleted | SHOULD |
+| F-15 | The app sends one daily list through ntfy, to the user's own server or ntfy.sh, at a time the user picks (D-009, D-010). It holds overdue tasks, tasks due that day, and date ranges that open or close that day. Nothing is sent on a day without any, and a list that fails is tried again until midnight (D-021) | SHOULD |
+| F-16 | Plants, areas and tasks can be deleted for good, after a question that says what else goes. Deleting an area keeps its plants, and deleting a repeating task keeps the record of when it was done (D-021) | SHOULD |
 | F-17 | The calendar shows real tasks for any month | SHOULD |
 | F-18 | **[LATER]** Users can make their own task categories | MAY |
 | F-19 | **[LATER]** A set of tasks can be saved and added to a plant at once | MAY |
@@ -100,6 +100,9 @@ How each requirement is proven. Weakening any of these needs a Decisions Log ent
 | AC-14 | Changing the planted date or the duration moves the next due date and the cutoff, and completed tasks keep their dates | F-12 |
 | AC-15 | Planting again replaces last season's unfinished repeating tasks, and both planted dates are kept | F-13 |
 | AC-16 | A task in any category can be switched to any schedule, and tasks from before 0.3.0 stay one-time tasks | F-14 |
+| AC-17 | Restarting the container after the day's list was sent does not send it again | F-15 |
+| AC-18 | A list that could not be sent goes out the same day once the server answers | F-15 |
+| AC-19 | Deleting a plant removes its tasks, log and picture files, and deleting its area does not remove the plant | F-16 |
 
 ## 5. Architecture
 
