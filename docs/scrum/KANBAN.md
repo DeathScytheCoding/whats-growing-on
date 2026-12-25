@@ -61,10 +61,7 @@ Squash merged into the sprint branch. Waiting for the sprint review, or for a ch
 
 | ID | Backlog item | Verification needed |
 | --- | --- | --- |
-| B-008 | Plant growing times | Sprint review |
-| B-009 | Repeating tasks | Sprint review |
-| B-010 | Yearly seeding | Sprint review |
-| B-011 | Task categories | Sprint review |
+| — | Nothing here | |
 
 ## Done
 
@@ -72,6 +69,10 @@ Passed verification. Newest first.
 
 | ID | Backlog item | Sprint / evidence |
 | --- | --- | --- |
+| B-011 | Task categories | Sprint 02 |
+| B-010 | Yearly seeding | Sprint 02 |
+| B-009 | Repeating tasks | Sprint 02 |
+| B-008 | Plant growing times | Sprint 02 |
 | B-007 | Changelog | Sprint 01 |
 | B-006 | README layout | Sprint 01 |
 | B-004 | Code formatting | Sprint 01 |

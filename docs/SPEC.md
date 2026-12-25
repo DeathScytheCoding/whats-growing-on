@@ -46,6 +46,10 @@ Home gardeners who run the app themselves and open it in a browser on a computer
 | F-8 | The homepage shows today's weather for the saved location, and the weather page shows 7 days | MUST |
 | F-9 | Sizes, temperatures and rainfall are shown in the preferred units | MUST |
 | F-10 | The database is created and updated when the container starts, without losing data | MUST |
+| F-11 | Plants store a duration from seed to harvest, a seed date or date range that can come back every year, and every date they were planted | SHOULD |
+| F-12 | Tasks can repeat along the plant's timeline, with a start offset, interval, duration and end offset (D-006, D-007). Only the next task exists at a time, tasks that start at the seed date wait until the plant is marked planted, and a task with no duration repeats forever (D-014) | SHOULD |
+| F-13 | A seeding date range repeats every year and opens a task to record when the user planted (D-008). It is overdue once the range closes, until it is marked planted or skipped for that year (D-014) | SHOULD |
+| F-14 | Tasks have categories, each starting with the schedule that suits it: seeding with a yearly range, fertilizing with offsets, watering with a date and interval, and general with one time. Any task can use another schedule (D-014) | SHOULD |
 
 ### 2.2 Planned
 
@@ -53,10 +57,6 @@ Approved on 2026-12-24 (D-015), except those marked **[LATER]**.
 
 | ID | Requirement | Level |
 | --- | --- | --- |
-| F-11 | Plants store a duration from seed to harvest, a seed date or date range that can come back every year, and every date they were planted | SHOULD |
-| F-12 | Tasks can repeat along the plant's timeline, with a start offset, interval, duration and end offset (D-006, D-007). Only the next task exists at a time, tasks that start at the seed date wait until the plant is marked planted, and a task with no duration repeats forever (D-014) | SHOULD |
-| F-13 | A seeding date range repeats every year and opens a task to record when the user planted (D-008). It is overdue once the range closes, until it is marked planted or skipped for that year (D-014) | SHOULD |
-| F-14 | Tasks have categories, each starting with the schedule that suits it: seeding with a yearly range, fertilizing with offsets, watering with a date and interval, and general with one time. Any task can use another schedule (D-014) | SHOULD |
 | F-15 | The app sends one daily list of tasks through ntfy (D-009, D-010) | SHOULD |
 | F-16 | Plants, areas and tasks can be deleted | SHOULD |
 | F-17 | The calendar shows real tasks for any month | SHOULD |
@@ -105,6 +105,8 @@ How each requirement is proven. Weakening any of these needs a Decisions Log ent
 
 - **Container:** built on the LinuxServer nginx image, which brings nginx and PHP-FPM. `root/` is copied over its file system.
 - **Pages:** `root/app/www/` holds one PHP file per page. Shared code is in `root/app/lib/`, outside the web root.
+- **Tasks:** `lib/schedule.php` holds the date arithmetic and `lib/tasks.php` saves the results. Nothing runs in the background, so
+  pages bring tasks up to date when they are opened.
 - **Database:** one SQLite file at `/app/data/whats-growing-on.sqlite`. Every page uses the connection in `lib/db.php`.
 - **Migrations:** numbered SQL files in `root/app/migrations/`, run once each when the container starts.
 - **Pictures:** JPEG files in `/app/data/pictures`, sent to the browser by `picture.php`.
