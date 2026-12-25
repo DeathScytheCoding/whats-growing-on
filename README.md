@@ -14,6 +14,7 @@ An open-source gardening planner and task scheduler
 - **Plant log:** record each plant's size, pictures and notes over time.
 - **Homepage:** see your plants, the tasks due this week and today's weather in one place.
 - **Weather:** a 7-day forecast for your garden from [Open-Meteo](https://open-meteo.com/), with no account needed.
+- **Notifications:** connect the app to your own [ntfy](https://ntfy.sh) server or to ntfy.sh, on the settings page.
 - **Your units:** inches and °F, or centimetres and °C.
 
 The calendar page is still a mock-up. Phone notifications are among the plans in the
@@ -54,7 +55,7 @@ The app has no sign-in, so anyone who can open it can change it. Run it on a net
 
 ## Configuration
 
-Location and units are on the app's settings page. The container takes these options:
+Location, units and notifications are on the app's settings page. The container takes these options:
 
 | Option | What it does |
 | --- | --- |
