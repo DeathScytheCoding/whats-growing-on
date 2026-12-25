@@ -87,7 +87,7 @@ Items B-008 to B-019 came from `ideas.md`. In their details, **Scythe** marks wh
   - `docs/SPEC.md` describes what the app does today and what is planned, with IDs, and is marked `Proposed` with a decision for the user to approve
   - `docs/DECISIONS.md`, `docs/KNOWN_ISSUES.md`, `docs/LESSONS.md` and `docs/HANDOFF.md` exist in the standard layout
   - Every idea in `ideas.md` is a backlog item with its details kept: later ideas and Household Hub in Deferred, everything else in Proposed
-  - Details marked as Claude's suggestions in `ideas.md` stay marked as unconfirmed
+  - Details marked as an agent's suggestions in `ideas.md` stay marked as unconfirmed
   - `ideas.md` is gone from the root, and nothing links to it
 
 ### B-003 Formatter and linter setup

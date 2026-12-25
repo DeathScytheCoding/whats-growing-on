@@ -60,13 +60,7 @@ Squash merged into the sprint branch. Waiting for the sprint review, or for a ch
 
 | ID | Backlog item | Verification needed |
 | --- | --- | --- |
-| B-001 | Dev standards setup | Sprint review |
-| B-002 | Project documents | Sprint review; the spec and backlog need the user's approval |
-| B-003 | Formatter and linter setup | Sprint review |
-| B-005 | Test setup | Sprint review |
-| B-004 | Code formatting | Sprint review |
-| B-006 | README layout | Sprint review |
-| B-007 | Changelog | Sprint review |
+| — | Nothing here | |
 
 ## Done
 
@@ -74,7 +68,13 @@ Passed verification. Newest first.
 
 | ID | Backlog item | Sprint / evidence |
 | --- | --- | --- |
-| — | Nothing here | |
+| B-007 | Changelog | Sprint 01 |
+| B-006 | README layout | Sprint 01 |
+| B-004 | Code formatting | Sprint 01 |
+| B-005 | Test setup | Sprint 01 |
+| B-003 | Formatter and linter setup | Sprint 01 |
+| B-002 | Project documents | Sprint 01 |
+| B-001 | Dev standards setup | Sprint 01 |
 
 ## Deferred
 
