@@ -43,7 +43,7 @@ Being worked on its task branch.
 
 | ID | Backlog item | Detail |
 | --- | --- | --- |
-| B-007 | Changelog | On `docs/changelog` |
+| — | Nothing here | |
 
 ## Blocked / needs decision
 
@@ -66,6 +66,7 @@ Squash merged into the sprint branch. Waiting for the sprint review, or for a ch
 | B-005 | Test setup | Sprint review |
 | B-004 | Code formatting | Sprint review |
 | B-006 | README layout | Sprint review |
+| B-007 | Changelog | Sprint review |
 
 ## Done
 

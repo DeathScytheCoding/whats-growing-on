@@ -47,7 +47,7 @@ Work in this order. Status is tracked on `KANBAN.md`; this table records what pr
 | B-005 | Test setup | test | 3 | `test/test-setup` | `vendor/bin/phpunit tests`: 20 tests, 23 assertions, all passed; none use the network |
 | B-004 | Code formatting | style | 3 | `style/code-formatting` | Formatters and linters report nothing; 20 tests passed; 75 requests to the built container gave the same pages before and after, apart from white space |
 | B-006 | README layout | docs | 1 | `docs/readme-layout` | Every template section is there; `docker run` worked with port 8080 and the volume, and the saved setup was still there after replacing the container |
-| B-007 | Changelog | docs | 2 | `docs/changelog` | |
+| B-007 | Changelog | docs | 2 | `docs/changelog` | 16 sections, each written from its commit's message and changed files |
 
 ## Acceptance criteria
 
