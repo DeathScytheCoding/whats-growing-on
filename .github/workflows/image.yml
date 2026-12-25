@@ -1,0 +1,57 @@
+# Builds the Docker image and publishes it to ghcr.io: "nightly" from sprint branches, "latest" from main.
+
+name: Image
+
+on:
+  push:
+    branches: [ "main", "sprint/**" ]
+    # Planning and documentation do not go into the image
+    paths-ignore:
+      - "docs/**"
+      - "*.md"
+
+# A newer push to the same branch replaces a build that is still running
+concurrency:
+  group: image-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    name: Build and publish
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read # for actions/checkout to fetch code
+      packages: write # to publish the image to ghcr.io
+    env:
+      TAG: ${{ github.ref == 'refs/heads/main' && 'latest' || 'nightly' }}
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Build the image
+        run: |
+          # Image names must be lowercase
+          image="ghcr.io/${GITHUB_REPOSITORY,,}:$TAG"
+          docker build \
+            --label "org.opencontainers.image.title=What's Growing On?" \
+            --label "org.opencontainers.image.description=An open-source gardening planner and task scheduler" \
+            --label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
+            --label "org.opencontainers.image.url=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
+            --label "org.opencontainers.image.revision=$GITHUB_SHA" \
+            --label "org.opencontainers.image.version=$(cat VERSION)" \
+            --label "org.opencontainers.image.licenses=MIT" \
+            --tag "$image" .
+          echo "IMAGE=$image" >> "$GITHUB_ENV"
+
+      - name: Sign in to ghcr.io
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: echo "$GITHUB_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+
+      - name: Publish the image
+        run: docker push "$IMAGE"
