@@ -7,6 +7,7 @@ const LIGHT_LEVELS = ['Full sun', 'Part sun', 'Part shade', 'Full shade'];
 const TASK_TYPES = ['general' => 'General', 'water' => 'Water', 'fertilize' => 'Fertilize'];
 // Completing one of these task types also updates this column on its plant.
 const CARE_COLUMNS = ['water' => 'last_watered_at', 'fertilize' => 'last_fertilized_at'];
+const COMPLETED_TASK_MESSAGE = 'This task is completed. Reopen it to make changes.';
 
 /** A problem with what was typed, shown to the user inside the form. */
 class FormError extends Exception {}
@@ -174,6 +175,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 ]);
                 break;
             case 'save_task':
+                // Editing a completed task could leave the wrong plant marked as watered or fertilized.
+                if ((find_row('tasks', $id)['status'] ?? null) === 'completed') {
+                    throw new FormError(COMPLETED_TASK_MESSAGE);
+                }
                 $type = posted('task_type') ?? 'general';
                 save_row('tasks', $id, [
                     'title' => posted('title') ?? throw new FormError('Please give the task a title.'),
@@ -262,7 +267,9 @@ if (!$openForm && $plantParam === 'new') {
     $openForm = ['plant', [], null];
 } elseif (!$openForm && is_string($_GET['taskId'] ?? null) && ctype_digit($_GET['taskId'])) {
     $task = find_row('tasks', (int) $_GET['taskId']);
-    if ($task) {
+    if ($task && $task['status'] === 'completed') {
+        $notice = COMPLETED_TASK_MESSAGE;
+    } elseif ($task) {
         $openForm = ['task', $task, null];
     }
 }
