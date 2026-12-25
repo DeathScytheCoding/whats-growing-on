@@ -2,7 +2,7 @@
 
 | Field | Value |
 | --- | --- |
-| Status | In review |
+| Status | Ready to merge |
 | Branch | `sprint/02-repeating-tasks-and-seeding`, cut from `main` at `982a2a9` |
 | Planned | 2026-12-24 |
 | Approved | 2026-12-24 (D-015) |
