@@ -48,4 +48,21 @@ final class UpgradeTest extends TestCase
         $_POST = [];
         self::assertSame(1, save_row('plants', 1, ['name' => 'Tomato'] + posted_growing_times()));
     }
+
+    /** Old tasks stay one-time tasks, and can still be completed and reopened (AC-16). */
+    public function testKeepsTasksAsOneTimeTasks(): void
+    {
+        $task = find_row('tasks', 1);
+        self::assertSame(['once', 'pending', '2026-05-02'], [$task['schedule'], $task['status'], $task['due_date']]);
+
+        refresh_tasks();
+        complete_task(1);
+        self::assertSame(2, db()->query("SELECT COUNT(*) FROM tasks WHERE status = 'completed'")->fetchColumn());
+        self::assertNotNull(find_row('plants', 1)['last_watered_at']);
+
+        reopen_task(1);
+        reopen_task(2);
+        self::assertSame(2, db()->query("SELECT COUNT(*) FROM tasks WHERE status = 'pending'")->fetchColumn());
+        self::assertSame('2026-05-02', find_row('tasks', 1)['due_date']);
+    }
 }

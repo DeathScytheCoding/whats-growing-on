@@ -1,3 +1,21 @@
+// Show only the fields that the chosen schedule uses. A hidden field is also disabled, so it is not sent or checked.
+const taskForm = document.querySelector("#task-modal form");
+const showScheduleFields = () =>
+{
+    const { schedule, start_at: startAt, duration_type: durationType } = taskForm.elements;
+    const chosen = [schedule.value, `${schedule.value}-${startAt.value}`, `${schedule.value}-${durationType.value}`];
+    taskForm.querySelectorAll("[data-shown-for]").forEach((group) =>
+    {
+        group.hidden = !group.dataset.shownFor.split(" ").some((choice) => chosen.includes(choice));
+        group.querySelectorAll("input, select").forEach((field) =>
+        {
+            field.disabled = group.hidden;
+        });
+    });
+};
+taskForm.addEventListener("change", showScheduleFields);
+showScheduleFields();
+
 // Any button with data-form opens that form, filled from its data-values.
 document.querySelectorAll("[data-form]").forEach((button) =>
 {
@@ -22,6 +40,8 @@ document.querySelectorAll("[data-form]").forEach((button) =>
                 field.value = value ?? "";
             }
         }
+
+        showScheduleFields();
 
         const title = modal.querySelector(".modal-title");
         title.textContent = title.dataset.title || `${Number(values.id) ? "Edit" : "Add"} ${name}`;

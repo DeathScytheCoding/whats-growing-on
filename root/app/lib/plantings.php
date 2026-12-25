@@ -4,9 +4,7 @@ declare(strict_types=1);
 
 // When plants are seeded, how long they grow, and the dates they were planted.
 
-require_once __DIR__ . '/forms.php';
-
-const MAX_DAYS = 3650; // the longest time in days that a form accepts: ten years
+require_once __DIR__ . '/tasks.php';
 
 /**
  * The growing times from the plant form, by column name.
@@ -39,7 +37,7 @@ function plantings(int $plantId): array
 }
 
 /**
- * Add a planted date, change one when $id is set, or remove it when $plantedOn is null.
+ * Add a planted date, change one when $id is set, or remove it when $plantedOn is null. The plant's tasks move with it.
  *
  * @throws FormError when the date or the plant is not valid
  */
@@ -59,11 +57,23 @@ function save_planting(int $id, int $plantId, ?string $plantedOn): void
         {
             throw new FormError('Please enter the date it was planted.');
         }
-        db()->prepare('DELETE FROM plantings WHERE id = ?')->execute([$id]);
-        return;
     }
-    refuse_future_date($plantedOn);
-    save_row('plantings', $id, ['plant_id' => $plantId, 'planted_on' => $plantedOn]);
+    else
+    {
+        refuse_future_date($plantedOn);
+    }
+    in_transaction(function () use ($id, $plantId, $plantedOn)
+    {
+        if ($plantedOn === null)
+        {
+            db()->prepare('DELETE FROM plantings WHERE id = ?')->execute([$id]);
+        }
+        else
+        {
+            save_row('plantings', $id, ['plant_id' => $plantId, 'planted_on' => $plantedOn]);
+        }
+        reschedule_plant($plantId);
+    });
 }
 
 /**

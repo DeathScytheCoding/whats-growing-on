@@ -11,12 +11,9 @@ require_once __DIR__ . '/../lib/nav.php';
 require_once __DIR__ . '/../lib/pictures.php';
 require_once __DIR__ . '/../lib/plantings.php';
 require_once __DIR__ . '/../lib/size.php';
+require_once __DIR__ . '/../lib/tasks.php';
 
 const LIGHT_LEVELS = ['Full sun', 'Part sun', 'Part shade', 'Full shade'];
-const TASK_TYPES = ['general' => 'General', 'water' => 'Water', 'fertilize' => 'Fertilize'];
-// Completing one of these task types also updates this column on its plant.
-const CARE_COLUMNS = ['water' => 'last_watered_at', 'fertilize' => 'last_fertilized_at'];
-const COMPLETED_TASK_MESSAGE = 'This task is completed. Reopen it to make changes.';
 
 /** A size from the form, in centimetres. $saved is the size already stored, if any. */
 function posted_size(string $key, int|float|null $saved): ?float
@@ -96,48 +93,6 @@ function delete_entry(int $id, ?int $plantId): void
     delete_picture($entry['image_path']);
 }
 
-/** Mark a task as completed, and update its plant's care date. */
-function complete_task(int $id): void
-{
-    $now = gmdate('Y-m-d H:i:s');
-    db()->beginTransaction();
-    $update = db()->prepare("UPDATE tasks SET status = 'completed', completed_at = ? WHERE id = ? AND status <> 'completed'");
-    $update->execute([$now, $id]);
-    if ($update->rowCount() === 1)
-    {
-        $task = find_row('tasks', $id);
-        $column = CARE_COLUMNS[$task['task_type']] ?? null;
-        if ($column && $task['plant_id'])
-        {
-            db()->prepare("UPDATE plants SET $column = ? WHERE id = ?")->execute([$now, $task['plant_id']]);
-        }
-    }
-    db()->commit();
-}
-
-/** Undo complete_task(), putting back the plant's earlier care date. */
-function reopen_task(int $id): void
-{
-    db()->beginTransaction();
-    $task = find_row('tasks', $id);
-    if ($task && $task['status'] === 'completed')
-    {
-        db()->prepare("UPDATE tasks SET status = 'pending', completed_at = NULL WHERE id = ?")->execute([$id]);
-        $column = CARE_COLUMNS[$task['task_type']] ?? null;
-        if ($column && $task['plant_id'])
-        {
-            // Fall back to the previous completed task, if this one set the plant's date.
-            db()->prepare(
-                "UPDATE plants SET $column = (
-                    SELECT MAX(completed_at) FROM tasks
-                    WHERE plant_id = plants.id AND task_type = ? AND status = 'completed'
-                 ) WHERE id = ? AND $column = ?"
-            )->execute([$task['task_type'], $task['plant_id'], $task['completed_at']]);
-        }
-    }
-    db()->commit();
-}
-
 /**
  * Link to a view of this page.
  *
@@ -165,6 +120,7 @@ function opens_form(string $form, array $values = []): string
     return 'type="button" data-form="' . h($form) . '" data-values="' . h($json) . '"';
 }
 
+refresh_tasks();
 $csrf = csrf_token();
 
 // The view being looked at: everything, one area (0 means "no area"), or one plant.
@@ -197,7 +153,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST')
                 ]);
                 break;
             case 'save_plant':
-                save_row('plants', $id, [
+                $savedId = save_row('plants', $id, [
                     'name' => posted('name') ?? throw new FormError('Please give the plant a name.'),
                     'scientific_name' => posted('scientific_name'),
                     'cultivar' => posted('cultivar'),
@@ -205,24 +161,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST')
                     'location_id' => posted_reference('location_id', 'locations'),
                     'notes' => posted('notes', 5000),
                 ] + posted_growing_times());
+                reschedule_plant($savedId);
                 break;
             case 'save_planting':
                 save_planting($id, (int) posted('plant_id'), posted_date('planted_on'));
                 break;
             case 'save_task':
-                // Editing a completed task could leave the wrong plant marked as watered or fertilized.
-                if ((find_row('tasks', $id)['status'] ?? null) === 'completed')
-                {
-                    throw new FormError(COMPLETED_TASK_MESSAGE);
-                }
                 $type = posted('task_type') ?? 'general';
-                save_row('tasks', $id, [
+                $taskPlant = posted_reference('plant_id', 'plants');
+                save_task($id, [
                     'title' => posted('title') ?? throw new FormError('Please give the task a title.'),
                     'description' => posted('description', 5000),
                     'task_type' => isset(TASK_TYPES[$type]) ? $type : throw new FormError('Please pick a task type.'),
-                    'plant_id' => posted_reference('plant_id', 'plants'),
-                    'due_date' => posted_date('due_date'),
-                ]);
+                    'plant_id' => $taskPlant,
+                ] + posted_schedule($taskPlant));
                 break;
             case 'save_entry':
                 save_entry($id, $plantId);
@@ -269,7 +221,7 @@ $areas = db()->query(
 )->fetchAll();
 $allPlants = db()->query(
     "SELECT p.*, l.name AS area_name,
-            (SELECT t.title FROM tasks t WHERE t.plant_id = p.id AND t.status <> 'completed'
+            (SELECT t.title FROM tasks t WHERE t.plant_id = p.id AND t.status = 'pending'
              ORDER BY t.due_date IS NULL, t.due_date, t.id LIMIT 1) AS next_task
      FROM plants p LEFT JOIN locations l ON l.id = p.location_id
      WHERE p.status = 'active' ORDER BY p.name COLLATE NOCASE"
@@ -318,13 +270,16 @@ elseif ($areaId !== null)
     $where = 'p.location_id = ?';
     $args = [$areaId];
 }
-$from = "SELECT t.*, p.name AS plant_name FROM tasks t LEFT JOIN plants p ON p.id = t.plant_id WHERE $where";
-$query = db()->prepare("$from AND t.status <> 'completed' ORDER BY t.due_date IS NULL, t.due_date, t.id");
+$from = 'SELECT t.*, p.name AS plant_name, ' . CAN_REOPEN . " AS can_reopen FROM tasks t LEFT JOIN plants p ON p.id = t.plant_id WHERE $where";
+$query = db()->prepare("$from AND t.status = 'pending' ORDER BY t.due_date IS NULL, t.due_date, t.id");
 $query->execute($args);
 $openTasks = $query->fetchAll();
 $query = db()->prepare("$from AND t.status = 'completed' ORDER BY t.completed_at DESC, t.id DESC LIMIT 20");
 $query->execute($args);
 $doneTasks = $query->fetchAll();
+$query = db()->prepare("$from AND t.status IN ('waiting', 'ended') ORDER BY t.status DESC, t.title COLLATE NOCASE, t.id");
+$query->execute($args);
+$inactiveTasks = $query->fetchAll();
 
 // The plant's log, newest first.
 $entries = [];
@@ -349,7 +304,7 @@ elseif (!$openForm && is_string($_GET['taskId'] ?? null) && ctype_digit($_GET['t
     }
     elseif ($task)
     {
-        $openForm = ['task', $task, null];
+        $openForm = ['task', task_form_values($task), null];
     }
 }
 
@@ -504,11 +459,14 @@ $newTask = $plant ? ['plant_id' => $plant['id']] : [];
                   &middot; <a href="<?= h(page_url(['plantId' => $task['plant_id']])) ?>"><?= h($task['plant_name']) ?></a>
 <?php endif; ?>
                 </div>
+<?php if ($task['schedule'] !== 'once'): ?>
+                <div class="small text-secondary"><?= h(show_schedule($task)) ?></div>
+<?php endif; ?>
 <?php if ($task['description']): ?>
                 <div class="small text-secondary"><?= nl2br(h($task['description'])) ?></div>
 <?php endif; ?>
               </div>
-              <button <?= opens_form('task', $task) ?> class="btn btn-outline-secondary btn-sm">Edit</button>
+              <button <?= opens_form('task', task_form_values($task)) ?> class="btn btn-outline-secondary btn-sm">Edit</button>
               <form method="post" action="<?= h(page_url($view)) ?>">
                 <input type="hidden" name="csrf" value="<?= h($csrf) ?>">
                 <input type="hidden" name="action" value="complete_task">
@@ -518,6 +476,29 @@ $newTask = $plant ? ['plant_id' => $plant['id']] : [];
             </li>
 <?php endforeach; ?>
           </ul>
+<?php endif; ?>
+<?php if ($inactiveTasks): ?>
+          <details class="mt-3"<?= $plant ? ' open' : '' ?>>
+            <summary>Waiting and finished (<?= count($inactiveTasks) ?>)</summary>
+            <ul class="list-group mt-2">
+<?php foreach ($inactiveTasks as $task): ?>
+              <li class="list-group-item d-flex flex-wrap align-items-center gap-2">
+                <div class="me-auto text-break">
+                  <span><?= h($task['title']) ?></span>
+                  <div class="small">
+                    <?= h(show_inactive($task)) ?>
+
+<?php if ($task['plant_name'] !== null && $plantId === null): ?>
+                    &middot; <a href="<?= h(page_url(['plantId' => $task['plant_id']])) ?>"><?= h($task['plant_name']) ?></a>
+<?php endif; ?>
+                  </div>
+                  <div class="small text-secondary"><?= h(show_schedule($task)) ?></div>
+                </div>
+                <button <?= opens_form('task', task_form_values($task)) ?> class="btn btn-outline-secondary btn-sm">Edit</button>
+              </li>
+<?php endforeach; ?>
+            </ul>
+          </details>
 <?php endif; ?>
 <?php if ($doneTasks): ?>
           <details class="mt-3">
@@ -529,12 +510,14 @@ $newTask = $plant ? ['plant_id' => $plant['id']] : [];
                   <span><?= h($task['title']) ?></span>
                   <div class="small text-secondary">Completed <?= h(show_timestamp($task['completed_at'])) ?><?= $task['plant_name'] !== null ? ' for ' . h($task['plant_name']) : '' ?></div>
                 </div>
+<?php if ($task['can_reopen']): ?>
                 <form method="post" action="<?= h(page_url($view)) ?>">
                   <input type="hidden" name="csrf" value="<?= h($csrf) ?>">
                   <input type="hidden" name="action" value="reopen_task">
                   <input type="hidden" name="task_id" value="<?= h($task['id']) ?>">
                   <button class="btn btn-outline-secondary btn-sm">Reopen</button>
                 </form>
+<?php endif; ?>
               </li>
 <?php endforeach; ?>
             </ul>
@@ -607,6 +590,20 @@ $newTask = $plant ? ['plant_id' => $plant['id']] : [];
             <input type="hidden" name="id">
 <?php
     }
+
+/** A number with a choice of days or weeks, for the task form. $min 0 also means that it may be left blank. */
+function length_field(string $name, string $label, int $min): void
+{
+    ?><label class="form-label" for="task-<?= $name ?>"><?= h($label) ?></label>
+              <div class="input-group">
+                <input class="form-control" id="task-<?= $name ?>" name="<?= $name ?>" type="number" min="<?= $min ?>" max="<?= MAX_DAYS ?>" inputmode="numeric"<?= $min > 0 ? ' required' : ' value="0"' ?>>
+                <select class="form-select" name="<?= $name ?>_unit" aria-label="<?= h($label) ?>, in days or weeks">
+<?php foreach (array_keys(LENGTH_UNITS) as $unit): ?>
+                  <option><?= $unit ?></option>
+<?php endforeach; ?>
+                </select>
+              </div><?php
+}
 
 /** The closing markup shared by the forms. */
 function form_end(): void
@@ -731,8 +728,59 @@ function form_end(): void
               <div class="form-text" id="task-type-help">Completing a water or fertilize task updates the plant's last watered or fertilized date.</div>
             </div>
             <div class="mb-3">
+              <label class="form-label" for="task-schedule">When</label>
+              <select class="form-select" id="task-schedule" name="schedule">
+<?php foreach (SCHEDULES as $value => $label): ?>
+                <option value="<?= h($value) ?>"><?= h($label) ?></option>
+<?php endforeach; ?>
+              </select>
+            </div>
+            <div class="mb-3" data-shown-for="once">
               <label class="form-label" for="task-due">Due date</label>
               <input class="form-control" id="task-due" name="due_date" type="date">
+            </div>
+            <div class="mb-3" data-shown-for="offsets">
+              <label class="form-label" for="task-start-at">Starts at</label>
+              <select class="form-select" id="task-start-at" name="start_at">
+                <option value="seed">The day it is planted</option>
+                <option value="date">A date</option>
+              </select>
+            </div>
+            <div class="mb-3" data-shown-for="interval offsets-date">
+              <label class="form-label" for="task-starts-on">Start date</label>
+              <input class="form-control" id="task-starts-on" name="starts_on" type="date" required>
+            </div>
+            <div class="mb-3" data-shown-for="offsets">
+              <?php length_field('start_offset', 'First task after', 0); ?>
+
+            </div>
+            <div class="mb-3" data-shown-for="offsets interval">
+              <?php length_field('interval', 'Repeat every', 1); ?>
+
+            </div>
+            <div class="mb-3" data-shown-for="offsets interval">
+              <label class="form-label" for="task-interval-from">Count from</label>
+              <select class="form-select" id="task-interval-from" name="interval_from">
+                <option value="done">When it was last done</option>
+                <option value="schedule">A fixed schedule</option>
+              </select>
+              <div class="form-text">Doing it late moves the next one back, unless the schedule is fixed.</div>
+            </div>
+            <div class="mb-3" data-shown-for="offsets">
+              <label class="form-label" for="task-duration-type">Lasts for</label>
+              <select class="form-select" id="task-duration-type" name="duration_type" aria-describedby="task-duration-help">
+                <option value="plant">The plant's time to harvest</option>
+                <option value="days">A set time</option>
+              </select>
+              <div class="form-text" id="task-duration-help">A plant with no time to harvest keeps the task going.</div>
+            </div>
+            <div class="mb-3" data-shown-for="offsets-days">
+              <?php length_field('duration', 'Set time', 1); ?>
+
+            </div>
+            <div class="mb-3" data-shown-for="offsets">
+              <?php length_field('end_offset', 'Stop before the end by', 0); ?>
+
             </div>
             <div>
               <label class="form-label" for="task-description">Description</label>
