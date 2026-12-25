@@ -180,7 +180,7 @@ Items B-008 to B-019 came from `ideas.md`. In their details, **Scythe** marks wh
   - A plant's form takes a duration in days, and a seed date or a date range; all can be left blank
   - Marking the seed planted stores the date, which can be corrected afterwards
   - Plants saved before this change still open and save
-  - Proposed 2026-12-24 (S02-Q3): a tick box on the plant says whether its seeding range comes back every year
+  - Approved 2026-12-24 (S02-Q3): a tick box on the plant says whether its seeding range comes back every year
 - **Notes:**
   - 2026-12-24: `ideas.md` suggested building B-008 to B-011 together, because they share database changes, and ntfy next
   - 2026-12-24, from "Notes for building": Plants store only the date they were acquired. Duration, seeding range and planted dates are all new.
@@ -206,10 +206,10 @@ Items B-008 to B-019 came from `ideas.md`. In their details, **Scythe** marks wh
   - Each task can count its interval from when it was last done or from a fixed schedule
   - A task that is not done by its cutoff disappears, and never shows as overdue
   - Each value can be a number, or a variable taken from the plant
-  - Proposed 2026-12-24 (S02-Q1): a task that starts at the seed date stays out of the to-do list until the plant is marked planted
-  - Proposed 2026-12-24 (S02-Q1): correcting the planted date or the duration moves the next due date and the cutoff, and completed tasks keep their dates
-  - Proposed 2026-12-24 (S02-Q1): with no duration, the task keeps repeating
-  - Proposed 2026-12-24 (S02-Q2): on a fixed schedule, completing a task late moves to the next date still to come, and skips the missed ones
+  - Approved 2026-12-24 (S02-Q1): a task that starts at the seed date stays out of the to-do list until the plant is marked planted
+  - Approved 2026-12-24 (S02-Q1): correcting the planted date or the duration moves the next due date and the cutoff, and completed tasks keep their dates
+  - Approved 2026-12-24 (S02-Q1): with no duration, the task keeps repeating
+  - Approved 2026-12-24 (S02-Q2): on a fixed schedule, completing a task late moves to the next date still to come, and skips the missed ones
 - **Notes:**
   - 2026-12-24: `ideas.md` suggested building B-008 to B-011 together, because they share database changes, and ntfy next
   - 2026-12-24, from "Notes for building": `tasks.recurrence_rule` and the `task_occurrences` table exist but nothing uses them. Repeating tasks need proper columns for the fields above.
@@ -272,10 +272,10 @@ Items B-008 to B-019 came from `ideas.md`. In their details, **Scythe** marks wh
   - When the range opens, a task to plant appears; marking it done records that year's planted date
   - That year's repeating tasks count from the recorded date
   - The task appears again the next year
-  - Proposed 2026-12-24 (S02-Q4): the task is overdue once the range closes, until it is marked planted or skipped for that year
-  - Proposed 2026-12-24 (S02-Q4): each year's planted date is kept, and can be corrected
-  - Proposed 2026-12-24 (S02-Q4): a new planted date replaces last season's unfinished repeating tasks
-  - Proposed 2026-12-24: a range may cross the new year, such as November 15 to January 10
+  - Approved 2026-12-24 (S02-Q4): the task is overdue once the range closes, until it is marked planted or skipped for that year
+  - Approved 2026-12-24 (S02-Q4): each year's planted date is kept, and can be corrected
+  - Approved 2026-12-24 (S02-Q4): a new planted date replaces last season's unfinished repeating tasks
+  - Approved 2026-12-24: a range may cross the new year, such as November 15 to January 10
 - **Notes:**
   - 2026-12-24: `ideas.md` suggested building B-008 to B-011 together, because they share database changes, and ntfy next
 - **Details from `ideas.md`:**
@@ -307,7 +307,7 @@ Items B-008 to B-019 came from `ideas.md`. In their details, **Scythe** marks wh
 - **Acceptance criteria:**
   - Creating a task in a category fills in that category's setup
   - Existing water, fertilize and general tasks keep working
-  - Proposed 2026-12-24 (S02-Q5): any category can be switched to any of the four schedules; one that counts from the seed date needs a plant
+  - Approved 2026-12-24 (S02-Q5): any category can be switched to any of the four schedules; one that counts from the seed date needs a plant
 - **Notes:**
   - 2026-12-24: `ideas.md` suggested building B-008 to B-011 together, because they share database changes, and ntfy next
 - **Details from `ideas.md`:**

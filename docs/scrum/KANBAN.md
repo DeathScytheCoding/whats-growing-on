@@ -12,15 +12,7 @@ Written by the agent, waiting for the user's approval.
 
 | ID | Backlog item | Detail |
 | --- | --- | --- |
-| B-012 | ntfy settings | Waiting for approval |
-| B-013 | Daily ntfy list | Waiting for approval |
-| B-014 | Plant, area and task deletion | Waiting for approval |
-| B-015 | Working calendar | Waiting for approval |
-| B-020 | Function name style | Waiting for approval |
-| B-021 | HTML and CSS indentation | Waiting for approval |
-| B-022 | Checks on GitHub | Waiting for approval |
-| B-023 | Unused sample pictures | Waiting for approval |
-| B-024 | Container page check | Waiting for approval |
+| — | Nothing here | |
 
 ## Ready
 
@@ -28,7 +20,15 @@ Approved and waiting for a sprint, in priority order.
 
 | ID | Backlog item | Detail |
 | --- | --- | --- |
-| — | Nothing here | |
+| B-012 | ntfy settings | Approved 2026-12-24 (D-015) |
+| B-013 | Daily ntfy list | Approved 2026-12-24 (D-015) |
+| B-014 | Plant, area and task deletion | Approved 2026-12-24 (D-015) |
+| B-015 | Working calendar | Approved 2026-12-24 (D-015) |
+| B-022 | Checks on GitHub | Approved 2026-12-24 (D-015) |
+| B-024 | Container page check | Approved 2026-12-24 (D-015) |
+| B-020 | Function name style | Approved 2026-12-24 (D-015) |
+| B-021 | HTML and CSS indentation | Approved 2026-12-24 (D-015) |
+| B-023 | Unused sample pictures | Approved 2026-12-24 (D-015) |
 
 ## Sprint planned
 
@@ -36,10 +36,10 @@ In the current sprint plan, not started yet.
 
 | ID | Backlog item | Sprint |
 | --- | --- | --- |
-| B-008 | Plant growing times | Sprint 02, waiting for approval with the plan |
-| B-009 | Repeating tasks | Sprint 02, waiting for approval with the plan |
-| B-010 | Yearly seeding | Sprint 02, waiting for approval with the plan |
-| B-011 | Task categories | Sprint 02, waiting for approval with the plan |
+| B-008 | Plant growing times | Sprint 02 |
+| B-009 | Repeating tasks | Sprint 02 |
+| B-010 | Yearly seeding | Sprint 02 |
+| B-011 | Task categories | Sprint 02 |
 
 ## In progress
 

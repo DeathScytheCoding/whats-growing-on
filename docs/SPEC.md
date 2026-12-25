@@ -3,9 +3,9 @@
 | | |
 | --- | --- |
 | **Purpose** | The source of truth for what this project is, what it must do, and how we know it works |
-| **Version** | 1.0 |
+| **Version** | 1.1 |
 | **Date** | 2026-12-24 |
-| **Status** | In development. Proposed: waiting for approval as D-012 |
+| **Status** | In development. Approved on 2026-12-24 (D-012, D-015); 1.1 adds the details of D-014 |
 
 ## How to use this document
 
@@ -49,14 +49,14 @@ Home gardeners who run the app themselves and open it in a browser on a computer
 
 ### 2.2 Planned
 
-Each of these is waiting for approval in the backlog.
+Approved on 2026-12-24 (D-015), except those marked **[LATER]**.
 
 | ID | Requirement | Level |
 | --- | --- | --- |
-| F-11 | Plants store a duration from seed to harvest, a seed date or date range, and the date planted | SHOULD |
-| F-12 | Tasks can repeat along the plant's timeline, with a start offset, interval, duration and end offset (D-006, D-007) | SHOULD |
-| F-13 | A seeding date range repeats every year and opens a task to record when the user planted (D-008) | SHOULD |
-| F-14 | Tasks have categories, each with the schedule that suits it | SHOULD |
+| F-11 | Plants store a duration from seed to harvest, a seed date or date range that can come back every year, and every date they were planted | SHOULD |
+| F-12 | Tasks can repeat along the plant's timeline, with a start offset, interval, duration and end offset (D-006, D-007). Only the next task exists at a time, tasks that start at the seed date wait until the plant is marked planted, and a task with no duration repeats forever (D-014) | SHOULD |
+| F-13 | A seeding date range repeats every year and opens a task to record when the user planted (D-008). It is overdue once the range closes, until it is marked planted or skipped for that year (D-014) | SHOULD |
+| F-14 | Tasks have categories, each starting with the schedule that suits it: seeding with a yearly range, fertilizing with offsets, watering with a date and interval, and general with one time. Any task can use another schedule (D-014) | SHOULD |
 | F-15 | The app sends one daily list of tasks through ntfy (D-009, D-010) | SHOULD |
 | F-16 | Plants, areas and tasks can be deleted | SHOULD |
 | F-17 | The calendar shows real tasks for any month | SHOULD |
@@ -96,6 +96,10 @@ How each requirement is proven. Weakening any of these needs a Decisions Log ent
 | AC-10 | A repeating task not done by its cutoff is gone the next day, and is never shown as overdue after it | F-12 |
 | AC-11 | A range of March 15 to April 10 opens a planting task on March 15 each year | F-13 |
 | AC-12 | With three tasks due, the user gets one message listing all three | F-15 |
+| AC-13 | On a fixed schedule with tasks on days 14, 42 and 70, doing the first on day 50 makes day 70 the next | F-12 |
+| AC-14 | Changing the planted date or the duration moves the next due date and the cutoff, and completed tasks keep their dates | F-12 |
+| AC-15 | Planting again replaces last season's unfinished repeating tasks, and both planted dates are kept | F-13 |
+| AC-16 | A task in any category can be switched to any schedule, and tasks from before 0.3.0 stay one-time tasks | F-14 |
 
 ## 5. Architecture
 
