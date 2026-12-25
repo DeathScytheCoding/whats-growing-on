@@ -2,7 +2,7 @@
 
 | Field | Value |
 | --- | --- |
-| Status | In progress |
+| Status | In review |
 | Branch | `sprint/03-reminders-and-deleting`, cut from `main` at `399f9fe` |
 | Planned | 2026-12-25 |
 | Approved | 2026-12-25 (D-022) |
@@ -45,7 +45,7 @@ Work in this order. Status is tracked on `KANBAN.md`; this table records what pr
 | --- | --- | --- | --- | --- | --- |
 | B-012 | ntfy settings | feat | 3 | `feat/ntfy-settings` | 139 tests passed, with 32 new ones for the settings, the token and every kind of failure; test messages received by a real ntfy server that needs a token, sent from the built container |
 | B-013 | Daily ntfy list | feat | 5 | `feat/daily-ntfy-list` | 151 tests passed, with 12 new ones for what is listed, sending once, trying again and long lists; in the built container one list arrived at the chosen time after the ntfy server had been off, and not again after a restart |
-| B-014 | Plant, area and task deletion | feat | 5 | `feat/plant-area-and-task-deletion` | filled in when the item reaches Verify |
+| B-014 | Plant, area and task deletion | feat | 5 | `feat/plant-area-and-task-deletion` | 159 tests passed, with 8 new ones for what goes and what stays; a task, a plant with a picture and an area deleted in a browser in the built container, after the question was first answered with no |
 
 ## Acceptance criteria
 

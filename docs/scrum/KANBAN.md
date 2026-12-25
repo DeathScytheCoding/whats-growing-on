@@ -41,7 +41,7 @@ Being worked on its task branch.
 
 | ID | Backlog item | Detail |
 | --- | --- | --- |
-| B-014 | Plant, area and task deletion | Sprint 03 |
+| — | Nothing here | |
 
 ## Blocked / needs decision
 
@@ -60,6 +60,7 @@ Squash merged into the sprint branch. Waiting for the sprint review, or for a ch
 | --- | --- | --- |
 | B-012 | ntfy settings | Sprint review |
 | B-013 | Daily ntfy list | Sprint review |
+| B-014 | Plant, area and task deletion | Sprint review |
 
 ## Done
 
