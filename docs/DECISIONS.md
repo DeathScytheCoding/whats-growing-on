@@ -30,6 +30,7 @@
 | D-010 | 2026-12-24 | ntfy sends one daily list, not one message for each task | Fewer interruptions | User | Accepted | F-15, AC-12, B-013 |
 | D-011 | 2026-12-24 | Sizes are stored in centimetres and shown in the preferred units | Changing the units setting never changes a stored size | Agent | Accepted | F-5 |
 | D-012 | 2026-12-24 | Initial specification, written from the code and `ideas.md` | The project had no spec | Agent | Proposed | `docs/SPEC.md` |
+| D-013 | 2026-12-24 | The README says that the foundation was written by hand, and that agentic coding has been used to add to it since December 24, 2026 | Sets this app apart from Scythe's fully AI-coded apps. It describes the project's history and is not a credit line, so the no-attribution rule still holds | User | Accepted | `README.md`, B-006 |
 
 ## Decision records
 

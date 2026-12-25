@@ -92,6 +92,7 @@ Copied from the backlog when the sprint is planned, then ticked during the revie
 
 - [ ] The README has every section of the dev-standards layout, and keeps the existing description
 - [ ] Its `docker build` and `docker run` commands work as written, with port 80 published and `/app/data` in a volume
+- [ ] The README says that the app's foundation was written entirely by hand, and that agentic coding has only added to it since December 24, 2026
 
 ### B-007 Changelog
 

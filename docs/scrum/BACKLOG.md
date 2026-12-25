@@ -145,6 +145,9 @@ Items B-008 to B-019 came from `ideas.md`. In their details, **Scythe** marks wh
 - **Acceptance criteria:**
   - The README has every section of the dev-standards layout, and keeps the existing description
   - Its `docker build` and `docker run` commands work as written, with port 80 published and `/app/data` in a volume
+  - The README says that the app's foundation was written entirely by hand, and that agentic coding has only added to it since December 24, 2026
+- **Notes:**
+  - 2026-12-24: added the last criterion at Scythe's request (D-013)
 
 ### B-007 Changelog
 
