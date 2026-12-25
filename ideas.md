@@ -11,7 +11,6 @@ Each idea is marked with where it came from:
 
 | Idea | From | State |
 |---|---|---|
-| [Plant log](#plant-log) | Scythe | Built, waiting to merge in [PR 7](https://github.com/DeathScytheCoding/whats-growing-on/pull/7) |
 | [Repeating tasks](#repeating-tasks) | Scythe | Designed, not started |
 | [Yearly seeding](#yearly-seeding) | Scythe | Designed, not started |
 | [Task categories](#task-categories) | Scythe | Designed, not started |
@@ -22,11 +21,7 @@ Each idea is marked with where it came from:
 | [Saved task sets](#saved-task-sets) | Suggested | Later |
 | [Household Hub](#household-hub) | Scythe | Only an idea |
 
-Suggested order: merge the plant log, then build repeating tasks, yearly seeding and the built-in categories together, since they share database changes. ntfy comes next, because reminders are most useful once tasks repeat.
-
-## Plant log
-
-**Scythe.** A journal of each plant's size, pictures and notes. PR 7 adds it to the plant's page and shows the latest height and picture on the homepage.
+Suggested order: build repeating tasks, yearly seeding and the built-in categories together, since they share database changes. ntfy comes next, because reminders are most useful once tasks repeat.
 
 ## Repeating tasks
 
@@ -147,7 +142,7 @@ Things to plan for:
 
 ### Deleting plants, areas and tasks
 
-**Suggested.** The app can add and edit these but not delete them. Deleting a plant also deletes its tasks and log, so it should ask first. Once PR 7 is merged, it must remove the plant's picture files too. An archive option would keep the history of plants that are finished.
+**Suggested.** The app can add and edit these but not delete them. Deleting a plant also deletes its tasks and log, so it should ask first. It must also remove the plant's picture files. An archive option would keep the history of plants that are finished.
 
 ### Calendar
 
@@ -163,6 +158,7 @@ These board items are in `2026-rewrite`:
 
 - **Homepage:** plants or areas with 8 per page, opening on areas when there are more than 8 plants; plant cards; plant and task pop-ups; the add plant button; the 7-task sidebar; and live weather with a forecast page.
 - **Plants page:** the areas sidebar, the add plant pop-up, and creating, editing and completing tasks. It replaced the locations and tasks pages.
+- **Plant log:** each plant's size, pictures and notes over time, with the latest height and picture on the homepage.
 - **Setup and database:** preferences, first-time setup, a settings page, task due dates without a time, and task completion.
 
 ## Notes for building
