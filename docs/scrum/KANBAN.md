@@ -28,7 +28,6 @@ In the current sprint plan, not started yet.
 
 | ID | Backlog item | Sprint |
 | --- | --- | --- |
-| B-001 | Dev standards setup | 01 |
 | B-002 | Project documents | 01 |
 | B-003 | Formatter and linter setup | 01 |
 | B-005 | Test setup | 01 |
@@ -42,7 +41,7 @@ Being worked on its task branch.
 
 | ID | Backlog item | Detail |
 | --- | --- | --- |
-| — | Nothing here | |
+| B-001 | Dev standards setup | On `chore/dev-standards-setup` |
 
 ## Blocked / needs decision
 
