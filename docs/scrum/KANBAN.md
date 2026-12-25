@@ -12,14 +12,15 @@ Written by the agent, waiting for the user's approval.
 
 | ID | Backlog item | Detail |
 | --- | --- | --- |
-| B-008 | Plant growing times | Waiting for approval |
-| B-009 | Repeating tasks | Waiting for approval |
-| B-010 | Yearly seeding | Waiting for approval |
-| B-011 | Task categories | Waiting for approval |
 | B-012 | ntfy settings | Waiting for approval |
 | B-013 | Daily ntfy list | Waiting for approval |
 | B-014 | Plant, area and task deletion | Waiting for approval |
 | B-015 | Working calendar | Waiting for approval |
+| B-020 | Function name style | Waiting for approval |
+| B-021 | HTML and CSS indentation | Waiting for approval |
+| B-022 | Checks on GitHub | Waiting for approval |
+| B-023 | Unused sample pictures | Waiting for approval |
+| B-024 | Container page check | Waiting for approval |
 
 ## Ready
 
@@ -35,7 +36,10 @@ In the current sprint plan, not started yet.
 
 | ID | Backlog item | Sprint |
 | --- | --- | --- |
-| — | Nothing here | |
+| B-008 | Plant growing times | Sprint 02, waiting for approval with the plan |
+| B-009 | Repeating tasks | Sprint 02, waiting for approval with the plan |
+| B-010 | Yearly seeding | Sprint 02, waiting for approval with the plan |
+| B-011 | Task categories | Sprint 02, waiting for approval with the plan |
 
 ## In progress
 

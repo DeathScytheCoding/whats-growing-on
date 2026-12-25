@@ -31,6 +31,7 @@
 | D-011 | 2026-12-24 | Sizes are stored in centimetres and shown in the preferred units | Changing the units setting never changes a stored size | Agent | Accepted | F-5 |
 | D-012 | 2026-12-24 | Initial specification, written from the code and `ideas.md` | The project had no spec | Agent | Proposed | `docs/SPEC.md` |
 | D-013 | 2026-12-24 | The README says that the foundation was written by hand, and that agentic coding has been used to add to it since December 24, 2026 | Sets this app apart from Scythe's fully AI-coded apps. It describes the project's history and is not a credit line, so the no-attribution rule still holds | User | Accepted | `README.md`, B-006 |
+| D-014 | 2026-12-24 | How repeating tasks, yearly seeding and categories behave in detail: the recommendations S02-Q1 to S02-Q5 in the sprint 02 plan | `ideas.md` left these as suggestions, and they change what the user sees. The spec is updated once they are approved | Agent | Proposed | F-11 to F-14, B-008 to B-011 |
 
 ## Decision records
 

@@ -52,6 +52,11 @@ An item may move from Proposed to Ready only when:
 | B-017 | Saved task sets | feat | P3 | 5 | F-19 |
 | B-018 | Household Hub task feed | feat | P3 | 5 | F-20 |
 | B-019 | Done button on notifications | feat | P3 | 5 | F-21 |
+| B-020 | Function name style | refactor | P3 | 3 | none (code quality) |
+| B-021 | HTML and CSS indentation | style | P3 | 3 | none (code quality) |
+| B-022 | Checks on GitHub | ci | P2 | 2 | none (project setup) |
+| B-023 | Unused sample pictures | chore | P3 | 1 | none (cleanup) |
+| B-024 | Container page check | test | P2 | 5 | none (project setup) |
 
 ## Items
 
@@ -175,6 +180,7 @@ Items B-008 to B-019 came from `ideas.md`. In their details, **Scythe** marks wh
   - A plant's form takes a duration in days, and a seed date or a date range; all can be left blank
   - Marking the seed planted stores the date, which can be corrected afterwards
   - Plants saved before this change still open and save
+  - Proposed 2026-12-24 (S02-Q3): a tick box on the plant says whether its seeding range comes back every year
 - **Notes:**
   - 2026-12-24: `ideas.md` suggested building B-008 to B-011 together, because they share database changes, and ntfy next
   - 2026-12-24, from "Notes for building": Plants store only the date they were acquired. Duration, seeding range and planted dates are all new.
@@ -200,6 +206,10 @@ Items B-008 to B-019 came from `ideas.md`. In their details, **Scythe** marks wh
   - Each task can count its interval from when it was last done or from a fixed schedule
   - A task that is not done by its cutoff disappears, and never shows as overdue
   - Each value can be a number, or a variable taken from the plant
+  - Proposed 2026-12-24 (S02-Q1): a task that starts at the seed date stays out of the to-do list until the plant is marked planted
+  - Proposed 2026-12-24 (S02-Q1): correcting the planted date or the duration moves the next due date and the cutoff, and completed tasks keep their dates
+  - Proposed 2026-12-24 (S02-Q1): with no duration, the task keeps repeating
+  - Proposed 2026-12-24 (S02-Q2): on a fixed schedule, completing a task late moves to the next date still to come, and skips the missed ones
 - **Notes:**
   - 2026-12-24: `ideas.md` suggested building B-008 to B-011 together, because they share database changes, and ntfy next
   - 2026-12-24, from "Notes for building": `tasks.recurrence_rule` and the `task_occurrences` table exist but nothing uses them. Repeating tasks need proper columns for the fields above.
@@ -262,6 +272,10 @@ Items B-008 to B-019 came from `ideas.md`. In their details, **Scythe** marks wh
   - When the range opens, a task to plant appears; marking it done records that year's planted date
   - That year's repeating tasks count from the recorded date
   - The task appears again the next year
+  - Proposed 2026-12-24 (S02-Q4): the task is overdue once the range closes, until it is marked planted or skipped for that year
+  - Proposed 2026-12-24 (S02-Q4): each year's planted date is kept, and can be corrected
+  - Proposed 2026-12-24 (S02-Q4): a new planted date replaces last season's unfinished repeating tasks
+  - Proposed 2026-12-24: a range may cross the new year, such as November 15 to January 10
 - **Notes:**
   - 2026-12-24: `ideas.md` suggested building B-008 to B-011 together, because they share database changes, and ntfy next
 - **Details from `ideas.md`:**
@@ -293,6 +307,7 @@ Items B-008 to B-019 came from `ideas.md`. In their details, **Scythe** marks wh
 - **Acceptance criteria:**
   - Creating a task in a category fills in that category's setup
   - Existing water, fertilize and general tasks keep working
+  - Proposed 2026-12-24 (S02-Q5): any category can be switched to any of the four schedules; one that counts from the seed date needs a plant
 - **Notes:**
   - 2026-12-24: `ideas.md` suggested building B-008 to B-011 together, because they share database changes, and ntfy next
 - **Details from `ideas.md`:**
@@ -450,3 +465,67 @@ Items B-008 to B-019 came from `ideas.md`. In their details, **Scythe** marks wh
 - **Details from `ideas.md`:**
 
   - **Later:** a "Done" button on the notification. ntfy supports this, but the phone must be able to reach the app, and the app needs a safe way to accept the request.
+
+### B-020 Function name style
+
+- **Type:** refactor
+- **Priority:** P3
+- **Estimate:** 3
+- **Requirements:** none (code quality)
+- **From idea:** Rename the PHP functions from `snake_case` to `camelCase`
+- **Depends on:** none
+- **Description:** The PHP rules ask for `camelCase`. The app's functions were written before those rules and use `snake_case`.
+- **Acceptance criteria:**
+  - Every function in `root/app` is `camelCase`, and nothing calls an old name
+  - The tests pass, and every page and form works as before
+
+### B-021 HTML and CSS indentation
+
+- **Type:** style
+- **Priority:** P3
+- **Estimate:** 3
+- **Requirements:** none (code quality)
+- **From idea:** Indent the HTML and CSS with 4 spaces
+- **Depends on:** none
+- **Description:** HTML and CSS use 2 spaces and some very long lines. No formatter covers them.
+- **Acceptance criteria:**
+  - HTML and CSS are indented with 4 spaces, and lines are at most 120 characters where HTML allows it
+  - The pages look the same as before
+
+### B-022 Checks on GitHub
+
+- **Type:** ci
+- **Priority:** P2
+- **Estimate:** 2
+- **Requirements:** none (project setup)
+- **From idea:** Run the tests, formatter and linter on GitHub for every pull request
+- **Depends on:** none
+- **Description:** GitHub runs the same checks the agent runs, so a pull request shows whether they pass before it is merged.
+- **Acceptance criteria:**
+  - A pull request runs the tests, formatter, linter and security audit, and shows the result
+  - A failing test makes the check fail
+
+### B-023 Unused sample pictures
+
+- **Type:** chore
+- **Priority:** P3
+- **Estimate:** 1
+- **Requirements:** none (cleanup)
+- **From idea:** Remove the unused sample pictures `test_1` to `test_4`
+- **Depends on:** none
+- **Description:** The homepage used these pictures before it showed real plants. They still go into the image.
+- **Acceptance criteria:**
+  - The four files are gone from `root/app/www/imgs`, and nothing links to them
+
+### B-024 Container page check
+
+- **Type:** test
+- **Priority:** P2
+- **Estimate:** 5
+- **Requirements:** none (project setup)
+- **From idea:** Add a repeatable check that opens every page and submits every form in the built container
+- **Depends on:** none
+- **Description:** A script that starts the built image and tries every page and form. Sprint 01 did this by hand, and its retrospective asked for it.
+- **Acceptance criteria:**
+  - One command starts a throwaway container, opens every page, submits every form and reports what failed
+  - It never touches the user's own data
