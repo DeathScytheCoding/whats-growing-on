@@ -494,9 +494,14 @@ function restore_care_date(array $task): void
     }
     db()->prepare(
         "UPDATE plants SET $column = (
-            SELECT MAX(completed_at) FROM tasks WHERE plant_id = plants.id AND task_type = ? AND status = 'completed'
-         ) WHERE id = ? AND $column = ?"
-    )->execute([$task['task_type'], $task['plant_id'], $task['completed_at']]);
+            SELECT MAX(done_at) FROM (
+                SELECT completed_at AS done_at FROM tasks
+                 WHERE plant_id = :plant AND task_type = :type AND status = 'completed'
+                UNION ALL
+                SELECT done_at FROM care_history WHERE plant_id = :plant AND task_type = :type
+            )
+         ) WHERE id = :plant AND $column = :undone"
+    )->execute(['plant' => $task['plant_id'], 'type' => $task['task_type'], 'undone' => $task['completed_at']]);
 }
 
 /**

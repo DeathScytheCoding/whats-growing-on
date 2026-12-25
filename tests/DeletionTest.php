@@ -139,6 +139,20 @@ final class DeletionTest extends DatabaseTestCase
         self::assertNotNull(find_row('plants', 1)['last_watered_at'] ?? null);
     }
 
+    /** Reopening a later task goes back to the date that a deleted one had set. */
+    public function testReopeningGoesBackToADeletedTasksCareDate(): void
+    {
+        $deleted = save_task(0, self::WATER + NO_SCHEDULE);
+        complete_task($deleted);
+        db()->exec("UPDATE tasks SET completed_at = '2026-01-02 08:00:00'");
+        delete_task($deleted);
+        $later = save_task(0, self::WATER + NO_SCHEDULE);
+        complete_task($later);
+        reopen_task($later);
+
+        self::assertSame('2026-01-02 08:00:00', find_row('plants', 1)['last_watered_at'] ?? null);
+    }
+
     /** A plant's own seeding task would come back, so its seeding dates have to go instead. */
     public function testRefusesToDeleteAPlantsSeedingTask(): void
     {

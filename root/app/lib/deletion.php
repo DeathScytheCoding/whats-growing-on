@@ -108,7 +108,7 @@ function can_delete_task(array $task): bool
 }
 
 /**
- * Delete a task. A repeating one stops, and the times it was done stay.
+ * Delete a task. A repeating one stops, and the times it was done stay. So does the date its plant was cared for.
  *
  * @throws FormError when it no longer exists or cannot be deleted
  */
@@ -123,7 +123,16 @@ function delete_task(int $id): void
     {
         throw new FormError('The times a repeating task was done can\'t be deleted.');
     }
-    delete_row('tasks', $id);
+    in_transaction(function () use ($id, $task)
+    {
+        delete_row('tasks', $id);
+        if ($task['status'] === 'completed' && $task['plant_id'] !== null && isset(CARE_COLUMNS[$task['task_type']]))
+        {
+            save_row('care_history', 0, [
+                'plant_id' => $task['plant_id'], 'task_type' => $task['task_type'], 'done_at' => $task['completed_at'],
+            ]);
+        }
+    });
 }
 
 /**
