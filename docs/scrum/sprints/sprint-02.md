@@ -42,7 +42,7 @@ Work in this order. Status is tracked on `KANBAN.md`; this table records what pr
 
 | ID | Title | Type | Points | Branch | Evidence of done |
 | --- | --- | --- | --- | --- | --- |
-| B-008 | Plant growing times | feat | 3 | `feat/plant-growing-times` | filled in when the item reaches Verify |
+| B-008 | Plant growing times | feat | 3 | `feat/plant-growing-times` | 35 tests passed, with 15 new ones for growing times, planted dates and updating a 0.2.0 database; a plant with a duration, range and planted date saved and reopened in a browser |
 | B-009 | Repeating tasks | feat | 8 | `feat/repeating-tasks` | filled in when the item reaches Verify |
 | B-010 | Yearly seeding | feat | 5 | `feat/yearly-seeding` | filled in when the item reaches Verify |
 | B-011 | Task categories | feat | 5 | `feat/task-categories` | filled in when the item reaches Verify |

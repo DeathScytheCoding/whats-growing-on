@@ -36,7 +36,6 @@ In the current sprint plan, not started yet.
 
 | ID | Backlog item | Sprint |
 | --- | --- | --- |
-| B-009 | Repeating tasks | Sprint 02 |
 | B-010 | Yearly seeding | Sprint 02 |
 | B-011 | Task categories | Sprint 02 |
 
@@ -46,7 +45,7 @@ Being worked on its task branch.
 
 | ID | Backlog item | Detail |
 | --- | --- | --- |
-| B-008 | Plant growing times | Sprint 02 |
+| B-009 | Repeating tasks | Sprint 02 |
 
 ## Blocked / needs decision
 
@@ -63,7 +62,7 @@ Squash merged into the sprint branch. Waiting for the sprint review, or for a ch
 
 | ID | Backlog item | Verification needed |
 | --- | --- | --- |
-| — | Nothing here | |
+| B-008 | Plant growing times | Sprint review |
 
 ## Done
 
