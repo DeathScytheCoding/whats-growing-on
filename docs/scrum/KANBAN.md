@@ -33,7 +33,6 @@ In the current sprint plan, not started yet.
 
 | ID | Backlog item | Sprint |
 | --- | --- | --- |
-| B-012 | ntfy settings | Sprint 03 |
 | B-013 | Daily ntfy list | Sprint 03 |
 | B-014 | Plant, area and task deletion | Sprint 03 |
 
@@ -43,7 +42,7 @@ Being worked on its task branch.
 
 | ID | Backlog item | Detail |
 | --- | --- | --- |
-| — | Nothing here | |
+| B-012 | ntfy settings | Sprint 03 |
 
 ## Blocked / needs decision
 
