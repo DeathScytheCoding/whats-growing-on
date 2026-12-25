@@ -35,7 +35,6 @@ In the current sprint plan, not started yet.
 
 | ID | Backlog item | Sprint |
 | --- | --- | --- |
-| B-006 | README layout | 01 |
 | B-007 | Changelog | 01 |
 
 ## In progress
@@ -44,7 +43,7 @@ Being worked on its task branch.
 
 | ID | Backlog item | Detail |
 | --- | --- | --- |
-| B-004 | Code formatting | On `style/code-formatting` |
+| B-006 | README layout | On `docs/readme-layout` |
 
 ## Blocked / needs decision
 
@@ -65,6 +64,7 @@ Squash merged into the sprint branch. Waiting for the sprint review, or for a ch
 | B-002 | Project documents | Sprint review; the spec and backlog need the user's approval |
 | B-003 | Formatter and linter setup | Sprint review |
 | B-005 | Test setup | Sprint review |
+| B-004 | Code formatting | Sprint review |
 
 ## Done
 
