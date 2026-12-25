@@ -43,10 +43,12 @@ function home_plants(int $page, ?int $areaId = null): array
     $stmt->execute($params + ['limit' => HOME_PER_PAGE, 'offset' => ($page - 1) * HOME_PER_PAGE]);
 
     $plants = [];
-    foreach ($stmt as $plant) {
+    foreach ($stmt as $plant)
+    {
         $plants[$plant['id']] = $plant + ['upcoming' => [], 'completed' => []];
     }
-    if (!$plants) {
+    if (!$plants)
+    {
         return [];
     }
 
@@ -55,7 +57,8 @@ function home_plants(int $page, ?int $areaId = null): array
         'upcoming' => ['pending', 'due_date IS NULL, due_date, priority DESC, id'],
         'completed' => ['completed', 'completed_at DESC, id DESC'],
     ];
-    foreach ($lists as $key => [$status, $order]) {
+    foreach ($lists as $key => [$status, $order])
+    {
         $stmt = db()->prepare(
             "SELECT * FROM (
                 SELECT t.*, ROW_NUMBER() OVER (PARTITION BY plant_id ORDER BY $order) AS position
@@ -64,7 +67,8 @@ function home_plants(int $page, ?int $areaId = null): array
              ) WHERE position <= " . HOME_MODAL_TASKS . ' ORDER BY plant_id, position'
         );
         $stmt->execute([$status, ...array_keys($plants)]);
-        foreach ($stmt as $task) {
+        foreach ($stmt as $task)
+        {
             $plants[$task['plant_id']][$key][] = $task;
         }
     }
@@ -110,7 +114,8 @@ function home_areas(int $page): array
           WHERE t.status = 'pending' AND p.status = 'active' AND COALESCE(p.location_id, 0) = CAST(? AS INTEGER)
           ORDER BY t.due_date IS NULL, t.due_date, t.priority DESC, t.id LIMIT 1"
     );
-    foreach ($areas as &$area) {
+    foreach ($areas as &$area)
+    {
         $area['name'] ??= 'No area';
         $names->execute([$area['id']]);
         $area['plant_names'] = $names->fetchAll(PDO::FETCH_COLUMN);
@@ -123,7 +128,8 @@ function home_areas(int $page): array
 /** An area's name, or null when it does not exist. */
 function home_area_name(int $areaId): ?string
 {
-    if ($areaId === 0) {
+    if ($areaId === 0)
+    {
         return 'No area';
     }
     $stmt = db()->prepare('SELECT name FROM locations WHERE id = ?');
@@ -165,7 +171,8 @@ function home_week_tasks(): array
 function home_plant_filter(?int $areaId): array
 {
     $where = "p.status = 'active'";
-    if ($areaId === null) {
+    if ($areaId === null)
+    {
         return [$where, []];
     }
     return ["$where AND COALESCE(p.location_id, 0) = CAST(:area AS INTEGER)", ['area' => $areaId]];
@@ -174,7 +181,8 @@ function home_plant_filter(?int $areaId): array
 /** "Today", "Yesterday", "Tomorrow" or a date such as "Mar 14, 2026". */
 function home_day(DateTimeImmutable $day): string
 {
-    return match ($day->format('Y-m-d')) {
+    return match ($day->format('Y-m-d'))
+    {
         date('Y-m-d') => 'Today',
         date('Y-m-d', strtotime('-1 day')) => 'Yesterday',
         date('Y-m-d', strtotime('+1 day')) => 'Tomorrow',
@@ -185,17 +193,22 @@ function home_day(DateTimeImmutable $day): string
 /** When something happened. Stored times are UTC and are shown in the container's time zone. */
 function home_past(?string $utc, string $never = 'Never'): string
 {
-    if ($utc === null || $utc === '') {
+    if ($utc === null || $utc === '')
+    {
         return $never;
     }
-    try {
+    try
+    {
         // A date without a time has no time zone to convert from.
-        if (strlen($utc) === 10) {
+        if (strlen($utc) === 10)
+        {
             return home_day(new DateTimeImmutable($utc));
         }
         $time = new DateTimeImmutable($utc, new DateTimeZone('UTC'));
         return home_day($time->setTimezone(new DateTimeZone(date_default_timezone_get())));
-    } catch (Exception) {
+    }
+    catch (Exception)
+    {
         return $utc;
     }
 }
@@ -236,9 +249,12 @@ function home_url(array $query): string
 /** A card's picture, or a placeholder when there is none. */
 function home_picture(?string $file, string $name): void
 {
-    if ($file !== null && $file !== '') {
+    if ($file !== null && $file !== '')
+    {
         ?><img src="<?= h(picture_url($file)) ?>" class="card-img-top card_img" alt="<?= h($name) ?>"><?php
-    } else {
+    }
+    else
+    {
         ?><div class="card-img-top no-picture">No picture yet</div><?php
     }
 }
@@ -251,9 +267,12 @@ function home_picture(?string $file, string $name): void
 function home_next_task(?array $task): void
 {
     ?><dt>Next task</dt><dd><?php
-    if ($task === null) {
+    if ($task === null)
+    {
         echo 'None';
-    } else {
+    }
+    else
+    {
         ?><?= h($task['title']) ?> <span class="<?= home_overdue($task) ? 'text-danger' : 'text-body-secondary' ?>">(<?= h(home_due($task)) ?>)</span><?php
     }
     ?></dd><?php
@@ -285,7 +304,8 @@ function home_plant_facts(array $plant, bool $withArea = false): void
  */
 function home_task_list(array $tasks, string $empty): void
 {
-    if (!$tasks) {
+    if (!$tasks)
+    {
         ?><p class="text-body-secondary mb-0"><?= h($empty) ?></p><?php
         return;
     }

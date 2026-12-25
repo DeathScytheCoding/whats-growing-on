@@ -1,4 +1,6 @@
 <?php
+
+declare(strict_types=1);
 // The saved location and units, and the check that first-time setup is done.
 require_once __DIR__ . '/db.php';
 
@@ -29,7 +31,8 @@ function save_preferences(string $name, float $latitude, float $longitude, strin
 /** Send the visitor to first-time setup until it is done. Call before any output. */
 function require_setup(): void
 {
-    if (preferences() === null) {
+    if (preferences() === null)
+    {
         header('Location: setup.php');
         exit;
     }
@@ -42,13 +45,15 @@ function require_setup(): void
  */
 function parse_location(mixed $name, mixed $latitude, mixed $longitude): ?array
 {
-    if (!is_string($name) || !is_numeric($latitude) || !is_numeric($longitude)) {
+    if (!is_string($name) || !is_numeric($latitude) || !is_numeric($longitude))
+    {
         return null;
     }
     $name = trim($name);
     $latitude = (float) $latitude;
     $longitude = (float) $longitude;
-    if ($name === '' || strlen($name) > 200 || abs($latitude) > 90 || abs($longitude) > 180) {
+    if ($name === '' || strlen($name) > 200 || abs($latitude) > 90 || abs($longitude) > 180)
+    {
         return null;
     }
     return [$name, $latitude, $longitude];

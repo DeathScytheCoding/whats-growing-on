@@ -11,15 +11,19 @@ $plantTotal = home_count_plants();
 $area = filter_input(INPUT_GET, 'area', FILTER_VALIDATE_INT, ['options' => ['min_range' => 0]]);
 $area = is_int($area) ? $area : null;
 $areaName = $area === null ? null : home_area_name($area);
-if ($areaName === null) {
+if ($areaName === null)
+{
     $area = null;
 }
 
 // Plants by default, areas once there are too many plants for one page.
 $view = $_GET['view'] ?? null;
-if ($area !== null) {
+if ($area !== null)
+{
     $view = 'plants';
-} elseif ($view !== 'plants' && $view !== 'areas') {
+}
+elseif ($view !== 'plants' && $view !== 'areas')
+{
     $view = $plantTotal > HOME_PER_PAGE ? 'areas' : 'plants';
 }
 
@@ -49,7 +53,8 @@ $plants = $view === 'plants' ? home_plants($page, $area) : [];
     <link rel="stylesheet" href="css/home.css" />
   </head>
   <body>
-    <?php require_once __DIR__ . '/../lib/nav.php'; render_nav('index.php'); ?>
+    <?php require_once __DIR__ . '/../lib/nav.php';
+render_nav('index.php'); ?>
     <div class="container-fluid p-0">
       <div class="row gx-0">
         <div class="col-2 mx-w-100">

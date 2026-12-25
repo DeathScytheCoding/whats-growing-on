@@ -1,4 +1,6 @@
 <?php
+
+declare(strict_types=1);
 // Uploaded pictures. They are kept next to the database, outside the web root,
 // so nginx can't serve or run them. www/picture.php sends them to the browser.
 
@@ -8,7 +10,9 @@ const PICTURE_MAX_PIXELS = 64_000_000; // about 256 MB of memory while resizing
 const PICTURE_MAX_SIDE = 1600;
 
 /** A problem with an uploaded picture, worded for the user. */
-class PictureError extends Exception {}
+class PictureError extends Exception
+{
+}
 
 /** The largest picture that PHP accepts, in bytes. */
 function picture_max_bytes(): int
@@ -33,22 +37,27 @@ function save_uploaded_picture(string $field): ?string
 {
     $upload = $_FILES[$field] ?? null;
     $error = $upload['error'] ?? UPLOAD_ERR_NO_FILE;
-    if ($error === UPLOAD_ERR_NO_FILE) {
+    if ($error === UPLOAD_ERR_NO_FILE)
+    {
         return null;
     }
-    if ($error === UPLOAD_ERR_INI_SIZE) {
+    if ($error === UPLOAD_ERR_INI_SIZE)
+    {
         throw new PictureError(picture_too_large());
     }
-    if ($error !== UPLOAD_ERR_OK) {
+    if ($error !== UPLOAD_ERR_OK)
+    {
         throw new PictureError('The picture did not upload. Please try again.');
     }
 
     $image = read_picture($upload['tmp_name']);
     $name = bin2hex(random_bytes(16)) . '.jpg';
-    if (!is_dir(PICTURE_DIR)) {
+    if (!is_dir(PICTURE_DIR))
+    {
         @mkdir(PICTURE_DIR, 0755, true);
     }
-    if (!@imagejpeg($image, PICTURE_DIR . "/$name", 82)) {
+    if (!@imagejpeg($image, PICTURE_DIR . "/$name", 82))
+    {
         delete_picture($name);
         throw new PictureError('The picture could not be saved. Check that the server has free space.');
     }
@@ -63,19 +72,23 @@ function save_uploaded_picture(string $field): ?string
 function read_picture(string $path): GdImage
 {
     [$width, $height, $type] = @getimagesize($path) ?: [0, 0, 0];
-    if (!in_array($type, PICTURE_TYPES, true)) {
+    if (!in_array($type, PICTURE_TYPES, true))
+    {
         throw new PictureError('Please choose a JPEG, PNG or WebP picture.');
     }
-    if ($width * $height > PICTURE_MAX_PIXELS) {
+    if ($width * $height > PICTURE_MAX_PIXELS)
+    {
         throw new PictureError('That picture has too many pixels. The limit is 64 megapixels.');
     }
     ini_set('memory_limit', '512M');
-    $source = match ($type) {
+    $source = match ($type)
+    {
         IMAGETYPE_JPEG => @imagecreatefromjpeg($path),
         IMAGETYPE_PNG => @imagecreatefrompng($path),
         IMAGETYPE_WEBP => @imagecreatefromwebp($path),
     };
-    if (!$source) {
+    if (!$source)
+    {
         throw new PictureError('That picture could not be read. It may be damaged.');
     }
 
@@ -90,10 +103,12 @@ function read_picture(string $path): GdImage
     // Phones store photos sideways and record which way is up.
     $orientation = $type === IMAGETYPE_JPEG ? (@exif_read_data($path)['Orientation'] ?? 1) : 1;
     $degrees = [3 => 180, 4 => 180, 5 => 270, 6 => 270, 7 => 90, 8 => 90][$orientation] ?? 0;
-    if ($degrees) {
+    if ($degrees)
+    {
         $image = imagerotate($image, $degrees, 0);
     }
-    if (in_array($orientation, [2, 4, 5, 7], true)) {
+    if (in_array($orientation, [2, 4, 5, 7], true))
+    {
         imageflip($image, IMG_FLIP_HORIZONTAL);
     }
     return $image;
@@ -102,7 +117,8 @@ function read_picture(string $path): GdImage
 /** The path of a saved picture, or null if the name is not one of ours or the file is gone. */
 function picture_file(?string $name): ?string
 {
-    if ($name === null || !preg_match('/^[0-9a-f]{32}\.jpg$/D', $name)) {
+    if ($name === null || !preg_match('/^[0-9a-f]{32}\.jpg$/D', $name))
+    {
         return null;
     }
     $path = PICTURE_DIR . "/$name";
@@ -113,7 +129,8 @@ function picture_file(?string $name): ?string
 function delete_picture(?string $name): void
 {
     $path = picture_file($name);
-    if ($path !== null) {
+    if ($path !== null)
+    {
         @unlink($path);
     }
 }

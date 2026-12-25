@@ -1,4 +1,6 @@
 <?php
+
+declare(strict_types=1);
 // Plant sizes. The database always holds centimetres, so changing the units
 // preference changes how sizes are shown and typed, not what they mean.
 
@@ -17,7 +19,8 @@ function size_unit(): string
 /** A stored size as a number in the user's unit, or null. */
 function size_number(int|float|string|null $cm): ?float
 {
-    if ($cm === null) {
+    if ($cm === null)
+    {
         return null;
     }
     return round(size_unit() === 'in' ? $cm / CM_PER_INCH : (float) $cm, 1);
@@ -32,7 +35,8 @@ function show_size(int|float|string|null $cm, string $none = 'Not measured'): st
 /** Turn a typed size into centimetres. Returns null if it is not a size a plant could have. */
 function parse_size(string $typed): ?float
 {
-    if (!is_numeric($typed)) {
+    if (!is_numeric($typed))
+    {
         return null;
     }
     $cm = (float) $typed * (size_unit() === 'in' ? CM_PER_INCH : 1);

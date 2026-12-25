@@ -12,25 +12,35 @@ require_once __DIR__ . '/csrf.php';
  */
 function handle_preferences_post(?array $prefs, string $next): string
 {
-    if (!csrf_valid()) {
+    if (!csrf_valid())
+    {
         return 'That form had expired. Please try again.';
     }
     $units = $_POST['units'] ?? $prefs['units'] ?? null;
-    if ($units !== 'imperial' && $units !== 'metric') {
+    if ($units !== 'imperial' && $units !== 'metric')
+    {
         return 'Please choose which units to use.';
     }
 
-    if (isset($_POST['place'])) {
+    if (isset($_POST['place']))
+    {
         $place = is_string($_POST['place']) ? json_decode($_POST['place'], true) : null;
         $location = parse_location($place['label'] ?? null, $place['latitude'] ?? null, $place['longitude'] ?? null);
-    } elseif (isset($_POST['latitude'])) {
+    }
+    elseif (isset($_POST['latitude']))
+    {
         $location = parse_location($_POST['name'] ?? null, $_POST['latitude'], $_POST['longitude'] ?? null);
-    } elseif ($prefs !== null) {
+    }
+    elseif ($prefs !== null)
+    {
         $location = [$prefs['location_name'], $prefs['latitude'], $prefs['longitude']];
-    } else {
+    }
+    else
+    {
         $location = null;
     }
-    if ($location === null) {
+    if ($location === null)
+    {
         return 'Please choose a place, or enter a name with a latitude from -90 to 90 and a longitude from -180 to 180.';
     }
 
@@ -42,27 +52,30 @@ function handle_preferences_post(?array $prefs, string $next): string
 /** The choice between imperial and metric units. */
 function render_units(?string $selected): void
 {
-    foreach (['imperial' => 'Imperial (°F, inches)', 'metric' => 'Metric (°C, millimetres)'] as $value => $label) { ?>
+    foreach (['imperial' => 'Imperial (°F, inches)', 'metric' => 'Metric (°C, millimetres)'] as $value => $label)
+    { ?>
           <label class="form-check">
             <input class="form-check-input" type="radio" name="units" value="<?= $value ?>" required<?= $selected === $value ? ' checked' : '' ?>>
             <span class="form-check-label"><?= $label ?></span>
           </label>
 <?php }
-}
+    }
 
 /** Place search, its results, and coordinates by hand. $askUnits adds the units question for setup. */
 function render_location_forms(string $page, bool $askUnits): void
 {
     $query = is_string($_GET['q'] ?? null) ? trim($_GET['q']) : '';
     $places = $query === '' ? [] : search_places($query);
-    $units = function () use ($askUnits): void {
-        if ($askUnits) { ?>
+    $units = function () use ($askUnits): void
+    {
+        if ($askUnits)
+        { ?>
         <fieldset class="mb-3">
           <legend class="fs-6 fw-semibold">Units</legend>
 <?php render_units(null); ?>
         </fieldset>
 <?php }
-    };
+        };
     ?>
       <form method="get" action="<?= $page ?>" class="mb-4">
         <label class="form-label fw-semibold" for="q">Town or postal code</label>

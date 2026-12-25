@@ -3,7 +3,8 @@
 
 require_once __DIR__ . '/../lib/preferences_form.php';
 
-if (preferences() !== null) {
+if (preferences() !== null)
+{
     header('Location: settings.php');
     exit;
 }

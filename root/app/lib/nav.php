@@ -4,7 +4,8 @@
 /** Print the navigation bar with the current page marked. */
 function render_nav(string $current): void
 {
-    $link = function (string $file, string $label) use ($current): void {
+    $link = function (string $file, string $label) use ($current): void
+    {
         $active = $file === $current;
         ?>
             <li class="nav-item">

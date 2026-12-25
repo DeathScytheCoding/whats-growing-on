@@ -25,7 +25,8 @@ $weather = get_weather($prefs);
     <link rel="stylesheet" href="css/weather.css" />
   </head>
   <body>
-    <?php require_once __DIR__ . '/../lib/nav.php'; render_nav('weather.php'); ?>
+    <?php require_once __DIR__ . '/../lib/nav.php';
+render_nav('weather.php'); ?>
     <div class="forecast-container">
       <h1>7-Day Weather Forecast</h1>
       <p><?= h($prefs['location_name']) ?> (<a href="settings.php">change</a>)</p>
