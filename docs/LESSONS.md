@@ -41,6 +41,10 @@ Problems that come up again, and the way around them.
 - A script that checks the container must use the same time zone as the container (`TZ`), or "today" differs near midnight.
 - Cloud agent sessions cannot reach jsDelivr. For browser checks, run `npm pack bootstrap@5.3.6` outside the project and serve its files
   for those addresses.
+- To try notifications for real, run `binwiederhier/ntfy serve` on the same Docker network as the app. Read a topic with
+  `curl "http://localhost:<port>/<topic>/json?poll=1"`.
+- The base image starts every file in `/custom-services.d` as a service and restarts it when it ends. The files must be owned by root
+  and need `with-contenv`, or the script does not see `TZ`.
 - Save screenshots and other test output outside the project folder. `git add -A` once committed two of them.
 
 ## Dead ends (don't retry)

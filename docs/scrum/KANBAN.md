@@ -58,9 +58,7 @@ Squash merged into the sprint branch. Waiting for the sprint review, or for a ch
 
 | ID | Backlog item | Verification needed |
 | --- | --- | --- |
-| B-012 | ntfy settings | Sprint review |
-| B-013 | Daily ntfy list | Sprint review |
-| B-014 | Plant, area and task deletion | Sprint review |
+| B-012 | ntfy settings | On the settings page, send a test to your own ntfy server and check that it arrives |
 
 ## Done
 
@@ -68,6 +66,8 @@ Passed verification. Newest first.
 
 | ID | Backlog item | Sprint / evidence |
 | --- | --- | --- |
+| B-014 | Plant, area and task deletion | Sprint 03 |
+| B-013 | Daily ntfy list | Sprint 03 |
 | B-011 | Task categories | Sprint 02 |
 | B-010 | Yearly seeding | Sprint 02 |
 | B-009 | Repeating tasks | Sprint 02 |
