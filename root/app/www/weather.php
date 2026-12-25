@@ -1,3 +1,11 @@
+<?php
+require_once __DIR__ . '/../lib/preferences.php';
+require_once __DIR__ . '/../lib/weather.php';
+
+require_setup();
+$prefs = preferences();
+$weather = get_weather($prefs);
+?>
 <!doctype html>
 <html lang="en">
   <head>
@@ -18,50 +26,28 @@
     <?php require_once __DIR__ . '/../lib/nav.php'; render_nav('weather.php'); ?>
     <div class="forecast-container">
       <h1>7-Day Weather Forecast</h1>
+      <p><?= h($prefs['location_name']) ?> (<a href="settings.php">change</a>)</p>
+<?php if ($weather === null): ?>
+      <div class="alert alert-warning">Weather is unavailable right now. It will come back by itself once Open-Meteo can be reached.</div>
+<?php else: ?>
+<?php if ($weather['stale']): ?>
+      <div class="alert alert-warning">Could not update the weather. This forecast is from <?= h(weather_age($weather['fetched_at'])) ?>.</div>
+<?php endif; ?>
+      <p class="fs-4">Now: <?= h(weather_number($weather['current']['temperature_2m'], $weather['degree'])) ?>, <?= h(weather_text($weather['current']['weather_code'] ?? null)) ?></p>
       <div class="forecast-grid">
+<?php foreach ($weather['days'] as $day): ?>
         <div class="day-card">
-          <h2>Monday</h2>
-          <p>High: 25°C</p>
-          <p>Low: 16°C</p>
-          <p>Rain: 10%</p>
+          <h2><?= h($day['name']) ?></h2>
+          <p><?= h(weather_text($day['code'])) ?></p>
+          <p>High: <?= h(weather_number($day['high'], $weather['degree'])) ?></p>
+          <p>Low: <?= h(weather_number($day['low'], $weather['degree'])) ?></p>
+          <p>Rain or snow: <?= h(weather_number($day['rain_chance'], '%')) ?></p>
+          <p>Amount: <?= h(weather_number($day['rain_amount'], ' ' . $weather['amount'], $weather['amount'] === 'in' ? 2 : 1)) ?></p>
         </div>
-        <div class="day-card">
-          <h2>Tuesday</h2>
-          <p>High: 27°C</p>
-          <p>Low: 17°C</p>
-          <p>Rain: 20%</p>
-        </div>
-        <div class="day-card">
-          <h2>Wednesday</h2>
-          <p>High: 26°C</p>
-          <p>Low: 18°C</p>
-          <p>Rain: 15%</p>
-        </div>
-        <div class="day-card">
-          <h2>Thursday</h2>
-          <p>High: 24°C</p>
-          <p>Low: 15°C</p>
-          <p>Rain: 30%</p>
-        </div>
-        <div class="day-card">
-          <h2>Friday</h2>
-          <p>High: 23°C</p>
-          <p>Low: 14°C</p>
-          <p>Rain: 5%</p>
-        </div>
-        <div class="day-card">
-          <h2>Saturday</h2>
-          <p>High: 28°C</p>
-          <p>Low: 19°C</p>
-          <p>Rain: 25%</p>
-        </div>
-        <div class="day-card">
-          <h2>Sunday</h2>
-          <p>High: 29°C</p>
-          <p>Low: 20°C</p>
-          <p>Rain: 40%</p>
-        </div>
+<?php endforeach; ?>
       </div>
+      <p class="mt-3"><?= weather_credit() ?></p>
+<?php endif; ?>
     </div>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.6/dist/js/bootstrap.bundle.min.js" integrity="sha384-j1CDi7MgGQ12Z7Qab0qlWQ/Qqz24Gc6BM0thvEMVjHnfYGF0rmFCozFSxQBxwHKO" crossorigin="anonymous"></script>
   </body>
