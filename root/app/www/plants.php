@@ -6,6 +6,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/../lib/db.php';
 require_once __DIR__ . '/../lib/csrf.php';
+require_once __DIR__ . '/../lib/deletion.php';
 require_once __DIR__ . '/../lib/forms.php';
 require_once __DIR__ . '/../lib/nav.php';
 require_once __DIR__ . '/../lib/pictures.php';
@@ -135,6 +136,22 @@ function edit_task_button(array $task, array $plantRows): void
     ?><button <?= $form ?> class="btn btn-outline-secondary btn-sm"><?= $task['from_plant'] ? 'Edit plant' : 'Edit' ?></button><?php
 }
 
+/**
+ * The button that deletes a plant, area or task after asking.
+ *
+ * @param string $thing 'plant', 'area' or 'task'
+ * @param array<string, int> $view the view to come back to if it cannot be deleted
+ */
+function delete_button(string $thing, int $id, string $question, array $view, bool $isSmall = false): void
+{
+    ?><form method="post" action="<?= h(page_url($view)) ?>" data-confirm="<?= h($question) ?>">
+                <input type="hidden" name="csrf" value="<?= h(csrf_token()) ?>">
+                <input type="hidden" name="action" value="delete_<?= h($thing) ?>">
+                <input type="hidden" name="id" value="<?= $id ?>">
+                <button class="btn btn-outline-danger<?= $isSmall ? ' btn-sm' : '' ?>">Delete<?= $isSmall ? '' : ' ' . h($thing) ?></button>
+              </form><?php
+}
+
 $csrf = csrf_token();
 
 // The view being looked at: everything, one area (0 means "no area"), or one plant.
@@ -196,6 +213,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST')
                 break;
             case 'delete_entry':
                 delete_entry((int) ($_POST['entry_id'] ?? 0), $plantId);
+                break;
+            case 'delete_plant':
+                delete_plant($id);
+                $view = [];
+                break;
+            case 'delete_area':
+                delete_area($id);
+                $view = [];
+                break;
+            case 'delete_task':
+                delete_task($id);
                 break;
             case 'complete_task':
                 complete_task((int) ($_POST['task_id'] ?? 0));
@@ -391,8 +419,12 @@ $newTask = $plant ? ['plant_id' => $plant['id']] : [];
             <button <?= opens_form('planting', planting_form_values($plant['id'])) ?> class="btn btn-success">Mark as planted</button>
 <?php endif; ?>
             <button <?= opens_form('plant', $plant) ?> class="btn btn-outline-secondary">Edit plant</button>
+            <?php delete_button('plant', $plant['id'], plant_deletion_question($plant), $view); ?>
+
 <?php elseif ($area): ?>
             <button <?= opens_form('area', $area) ?> class="btn btn-outline-secondary">Edit area</button>
+            <?php delete_button('area', $area['id'], area_deletion_question($area), $view); ?>
+
 <?php endif; ?>
 <?php if ($plantId === null): ?>
             <button <?= opens_form('plant', $newPlant) ?> class="btn btn-success">Add plant</button>
@@ -493,6 +525,10 @@ $newTask = $plant ? ['plant_id' => $plant['id']] : [];
               </div>
               <?php edit_task_button($task, $plantRows); ?>
 
+<?php if (can_delete_task($task)): ?>
+              <?php delete_button('task', $task['id'], task_deletion_question($task), $view, true); ?>
+
+<?php endif; ?>
 <?php if ($task['range_from'] !== null): ?>
               <form method="post" action="<?= h(page_url($view)) ?>" data-confirm="Skip &quot;<?= h($task['title']) ?>&quot;<?= $task['schedule'] === 'yearly' ? ' this year' : '' ?>?">
                 <input type="hidden" name="csrf" value="<?= h($csrf) ?>">
@@ -534,6 +570,10 @@ $newTask = $plant ? ['plant_id' => $plant['id']] : [];
                 </div>
                 <?php edit_task_button($task, $plantRows); ?>
 
+<?php if (can_delete_task($task)): ?>
+                <?php delete_button('task', $task['id'], task_deletion_question($task), $view, true); ?>
+
+<?php endif; ?>
               </li>
 <?php endforeach; ?>
             </ul>
@@ -556,6 +596,10 @@ $newTask = $plant ? ['plant_id' => $plant['id']] : [];
                   <input type="hidden" name="task_id" value="<?= h($task['id']) ?>">
                   <button class="btn btn-outline-secondary btn-sm">Reopen</button>
                 </form>
+<?php endif; ?>
+<?php if (can_delete_task($task)): ?>
+                <?php delete_button('task', $task['id'], task_deletion_question($task), $view, true); ?>
+
 <?php endif; ?>
               </li>
 <?php endforeach; ?>

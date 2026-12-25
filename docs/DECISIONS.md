@@ -21,7 +21,7 @@
 | D-001 | 2026-12-24 | Current version is 0.1.8; the features merged since are released as 0.2.0 with the standards migration | The commit named v0.1.08 is the highest version found, and those features never had a release | User | Accepted | `VERSION`, `CHANGELOG.md` |
 | D-002 | 2026-12-24 | 16 past versions get tags, `v0.0.2` to `v0.1.8`; 0.0.7-fixed, 0.1.05b and 0.1.05c are skipped | The skipped names have no clean semantic version | User | Accepted | Git tags, `CHANGELOG.md` |
 | D-003 | 2026-12-24 | `ideas.md` becomes the backlog: later ideas and Household Hub deferred, the rest proposed | One place for plans, each approved before work starts | User | Accepted | `docs/scrum/` |
-| D-004 | 2026-12-24 | Commits and pull requests carry no AI credit lines, and commits use Scythe's name and email | Required by `AGENTS.md` | User | Accepted | Git history |
+| D-004 | 2026-12-24 | Commits and pull requests carry no AI credit lines, and commits use Scythe's name and email | Required by `AGENTS.md` | User | The credit rule is superseded by D-025; the name and email still apply | Git history |
 | D-005 | 2026-12-24 | Sprint 01 plan approved; S01-Q1 to S01-Q3 as recommended | Development tools added, function names unchanged for now, 0.2.0 released with this sprint | User | Accepted | Sprint 01 |
 | D-006 | 2026-12-24 | Each repeating task lets the user choose whether its interval counts from when it was last done or from a fixed schedule | Both suit different tasks | User | Accepted | F-12, B-009 |
 | D-007 | 2026-12-24 | A repeating task's end is final: a task not done by the cutoff disappears instead of staying overdue | Care stops mattering once harvest is near | User | Accepted | F-12, AC-10, B-009 |
@@ -38,6 +38,14 @@
 | D-018 | 2026-12-24 | The homepage's to-do list also shows tasks whose date range is open, even when it closes later than this week | Otherwise a seeding task would stay hidden there until its last week | Agent | Accepted | F-7, F-13, B-010 |
 | D-019 | 2026-12-24 | Marking a plant as planted up to 60 days before its seeding range opens counts for that range | Planting a little early should not be asked for again; an older date belongs to an earlier season | Agent | Accepted | F-13, B-010 |
 | D-020 | 2026-12-24 | New fertilizing tasks start with 2 weeks after planting, every 4 weeks, until 1 week before harvest, and new watering tasks with every 7 days from today | The first is Scythe's own example; both are only a starting point in the form | Agent | Accepted | F-14, B-011 |
+| D-021 | 2026-12-25 | How the ntfy settings, the daily list and deleting behave in detail: the recommendations S03-Q1 to S03-Q6 in the sprint 03 plan | The backlog left these as suggestions, and they change what the user sees. The spec is updated once they are approved | Agent | Accepted | F-15, F-16, B-012 to B-014 |
+| D-022 | 2026-12-25 | Sprint 03 plan approved; S03-Q1 to S03-Q7 as recommended | This accepts D-021. The calendar and the checks on GitHub wait for a later sprint | User | Accepted | Sprint 03, `docs/SPEC.md` |
+| D-023 | 2026-12-25 | A day whose list was empty at the chosen time is finished: a task added later that day is not sent. A range that opened while no list could be sent is in the next one | One predictable message a day, and an opening is never missed | Agent | Accepted | F-15, B-013 |
+| D-024 | 2026-12-25 | A saved access token is dropped when the server address changes, and redirects from an ntfy server are not followed | The token and the list must never reach another server (NF-6) | Agent | Accepted | NF-6, B-012 |
+| D-025 | 2026-12-25 | AI credit lines are allowed in this project's commits and pull requests. The rule against them is removed from `AGENTS.md`, including its FIXED sections, and from the commit hook | Scythe: "credits are ok for this project" | User | Accepted | `AGENTS.md`, `.githooks/commit-msg`, K-002 |
+| D-026 | 2026-12-25 | The agent opens and merges the image publishing and sprint 03 pull requests, this once | Scythe asked for it. Later sprints are merged by the user again | User | Accepted | Sprint 03 |
+| D-027 | 2026-12-25 | GitHub publishes the Docker image to ghcr.io: `nightly` when a sprint branch changes, and `latest` when `main` does | Scythe asked for it outside a sprint, so that nobody has to build the image | User | Accepted | `.github/workflows/image.yml` |
+| D-028 | 2026-12-25 | The base image comes from `ghcr.io/linuxserver/nginx` instead of `lscr.io/linuxserver/nginx` | It is the same image (same digest) from the same publisher. `lscr.io` refused every image build on GitHub with "too many requests" | Agent | Accepted | `Dockerfile` |
 
 ## Decision records
 

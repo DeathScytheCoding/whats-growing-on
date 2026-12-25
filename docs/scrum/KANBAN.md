@@ -20,9 +20,6 @@ Approved and waiting for a sprint, in priority order.
 
 | ID | Backlog item | Detail |
 | --- | --- | --- |
-| B-012 | ntfy settings | Approved 2026-12-24 (D-015) |
-| B-013 | Daily ntfy list | Approved 2026-12-24 (D-015) |
-| B-014 | Plant, area and task deletion | Approved 2026-12-24 (D-015) |
 | B-015 | Working calendar | Approved 2026-12-24 (D-015) |
 | B-022 | Checks on GitHub | Approved 2026-12-24 (D-015) |
 | B-024 | Container page check | Approved 2026-12-24 (D-015) |
@@ -61,7 +58,7 @@ Squash merged into the sprint branch. Waiting for the sprint review, or for a ch
 
 | ID | Backlog item | Verification needed |
 | --- | --- | --- |
-| — | Nothing here | |
+| B-012 | ntfy settings | On the settings page, send a test to your own ntfy server and check that it arrives |
 
 ## Done
 
@@ -69,6 +66,8 @@ Passed verification. Newest first.
 
 | ID | Backlog item | Sprint / evidence |
 | --- | --- | --- |
+| B-014 | Plant, area and task deletion | Sprint 03 |
+| B-013 | Daily ntfy list | Sprint 03 |
 | B-011 | Task categories | Sprint 02 |
 | B-010 | Yearly seeding | Sprint 02 |
 | B-009 | Repeating tasks | Sprint 02 |

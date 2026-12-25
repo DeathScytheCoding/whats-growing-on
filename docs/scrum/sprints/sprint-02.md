@@ -2,7 +2,7 @@
 
 | Field | Value |
 | --- | --- |
-| Status | Ready to merge |
+| Status | Merged on 2026-12-25; becomes Released once `v0.3.0` is tagged |
 | Branch | `sprint/02-repeating-tasks-and-seeding`, cut from `main` at `982a2a9` |
 | Planned | 2026-12-24 |
 | Approved | 2026-12-24 (D-015) |

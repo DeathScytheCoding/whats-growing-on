@@ -3,9 +3,9 @@
 | | |
 | --- | --- |
 | **Purpose** | The source of truth for what this project is, what it must do, and how we know it works |
-| **Version** | 1.1 |
-| **Date** | 2026-12-24 |
-| **Status** | In development. Approved on 2026-12-24 (D-012, D-015); 1.1 adds the details of D-014 |
+| **Version** | 1.2 |
+| **Date** | 2026-12-25 |
+| **Status** | In development. Approved on 2026-12-24 (D-012, D-015); 1.1 adds the details of D-014, and 1.2 those of D-021 |
 
 ## How to use this document
 
@@ -50,6 +50,8 @@ Home gardeners who run the app themselves and open it in a browser on a computer
 | F-12 | Tasks can repeat along the plant's timeline, with a start offset, interval, duration and end offset (D-006, D-007). Only the next task exists at a time, tasks that start at the seed date wait until the plant is marked planted, and a task with no duration repeats forever (D-014) | SHOULD |
 | F-13 | A seeding date range repeats every year and opens a task to record when the user planted (D-008). It is overdue once the range closes, until it is marked planted or skipped for that year (D-014) | SHOULD |
 | F-14 | Tasks have categories, each starting with the schedule that suits it: seeding with a yearly range, fertilizing with offsets, watering with a date and interval, and general with one time. Any task can use another schedule (D-014) | SHOULD |
+| F-15 | The app sends one daily list through ntfy, to the user's own server or ntfy.sh, at a time the user picks (D-009, D-010). It holds overdue tasks, tasks due that day, and date ranges that open or close that day. Nothing is sent on a day without any, and a list that fails is tried again until midnight (D-021) | SHOULD |
+| F-16 | Plants, areas and tasks can be deleted for good, after a question that says what else goes. Deleting an area keeps its plants, and deleting a repeating task keeps the record of when it was done (D-021) | SHOULD |
 
 ### 2.2 Planned
 
@@ -57,8 +59,6 @@ Approved on 2026-12-24 (D-015), except those marked **[LATER]**.
 
 | ID | Requirement | Level |
 | --- | --- | --- |
-| F-15 | The app sends one daily list of tasks through ntfy (D-009, D-010) | SHOULD |
-| F-16 | Plants, areas and tasks can be deleted | SHOULD |
 | F-17 | The calendar shows real tasks for any month | SHOULD |
 | F-18 | **[LATER]** Users can make their own task categories | MAY |
 | F-19 | **[LATER]** A set of tasks can be saved and added to a plant at once | MAY |
@@ -100,17 +100,23 @@ How each requirement is proven. Weakening any of these needs a Decisions Log ent
 | AC-14 | Changing the planted date or the duration moves the next due date and the cutoff, and completed tasks keep their dates | F-12 |
 | AC-15 | Planting again replaces last season's unfinished repeating tasks, and both planted dates are kept | F-13 |
 | AC-16 | A task in any category can be switched to any schedule, and tasks from before 0.3.0 stay one-time tasks | F-14 |
+| AC-17 | Restarting the container after the day's list was sent does not send it again | F-15 |
+| AC-18 | A list that could not be sent goes out the same day once the server answers | F-15 |
+| AC-19 | Deleting a plant removes its tasks, log and picture files, and deleting its area does not remove the plant | F-16 |
 
 ## 5. Architecture
 
 - **Container:** built on the LinuxServer nginx image, which brings nginx and PHP-FPM. `root/` is copied over its file system.
 - **Pages:** `root/app/www/` holds one PHP file per page. Shared code is in `root/app/lib/`, outside the web root.
-- **Tasks:** `lib/schedule.php` holds the date arithmetic and `lib/tasks.php` saves the results. Nothing runs in the background, so
-  pages bring tasks up to date when they are opened.
+- **Tasks:** `lib/schedule.php` holds the date arithmetic and `lib/tasks.php` saves the results. Pages and the
+  daily list bring tasks up to date when they start.
+- **Notifications:** the `daily-list` service in `root/custom-services.d/` runs `root/app/bin/send-daily-list.php` every minute.
+  `lib/daily_list.php` decides whether a list is due, and `lib/ntfy.php` sends it.
 - **Database:** one SQLite file at `/app/data/whats-growing-on.sqlite`. Every page uses the connection in `lib/db.php`.
 - **Migrations:** numbered SQL files in `root/app/migrations/`, run once each when the container starts.
 - **Pictures:** JPEG files in `/app/data/pictures`, sent to the browser by `picture.php`.
-- **Outside services:** Open-Meteo for weather and place search, and jsDelivr for Bootstrap.
+- **Outside services:** Open-Meteo for weather and place search, jsDelivr for Bootstrap, and the ntfy server
+  that the user chose, if any.
 
 ## 6. Later
 

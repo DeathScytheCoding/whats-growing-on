@@ -1,0 +1,14 @@
+#!/usr/bin/with-contenv bash
+# Checks every minute whether the daily list of tasks has to be sent.
+# shellcheck shell=bash
+set -uo pipefail
+
+SECONDS_IN_MINUTE=60
+
+while true; do
+    # A failed check is in the log already, and the next minute tries again.
+    s6-setuidgid abc php /app/bin/send-daily-list.php || true
+    # Wait for the start of the next minute, so that none is skipped.
+    second="$(date +%S)"
+    sleep "$((SECONDS_IN_MINUTE - 10#$second))"
+done

@@ -28,9 +28,9 @@ and must follow it exactly. When a rule here conflicts with your own habits or d
 | Run the project | `docker build -t whats-growing-on . && docker run --rm -p 8080:80 -v whats-growing-on-data:/app/data whats-growing-on`, then open http://localhost:8080 |
 | Run tests | `vendor/bin/phpunit tests` |
 | Format | `vendor/bin/php-cs-fixer fix && npm run format` |
-| Format the startup scripts | `docker run --rm -v "$PWD:/mnt" -w /mnt mvdan/shfmt:v3 -i 4 -ci -w root/custom-cont-init.d/10-init root/custom-cont-init.d/20-db-init` |
+| Format the startup scripts | `docker run --rm -v "$PWD:/mnt" -w /mnt mvdan/shfmt:v3 -i 4 -ci -w root/custom-cont-init.d/* root/custom-services.d/*` |
 | Lint | `vendor/bin/php-cs-fixer fix --dry-run --diff && vendor/bin/phpstan analyse && npm run lint` |
-| Lint the startup scripts | `docker run --rm -v "$PWD:/mnt" koalaman/shellcheck:stable root/custom-cont-init.d/10-init root/custom-cont-init.d/20-db-init` |
+| Lint the startup scripts | `docker run --rm -v "$PWD:/mnt" koalaman/shellcheck:stable root/custom-cont-init.d/* root/custom-services.d/*` |
 | Security audit | `composer audit && npm audit --audit-level=moderate` |
 
 ## Layout
@@ -38,8 +38,10 @@ and must follow it exactly. When a rule here conflicts with your own habits or d
 - `root/` is copied over the container's file system as it is:
   - `root/app/www/`: the pages, styles, scripts and pictures that nginx serves
   - `root/app/lib/`: shared PHP, outside the web root
+  - `root/app/bin/`: scripts that the container runs by itself
   - `root/app/migrations/`: numbered SQL files, each run once
   - `root/custom-cont-init.d/`: scripts that run when the container starts, including the migrations
+  - `root/custom-services.d/`: scripts that keep running while the container does, such as the one that sends the daily list
   - `root/config/` and `root/defaults/`: the nginx site settings
 - `tests/`: PHPUnit tests
 - `docs/`: the specification, decisions, issues, lessons, handoff and all planning
@@ -88,8 +90,6 @@ When no sprint branch exists, skip this: the newest sprint file's status already
 - Never commit secrets, keys, tokens, passwords or `.env` files.
 - Never commit to `main`. Never force-push `main` or any `sprint/` branch. Never rewrite history that has been pushed.
 - Never delete, move or rename an existing git tag.
-- Never add AI attribution to commits, PRs or files. No `Co-Authored-By` trailers, no "Generated with" lines, no emoji signatures.
-  Commits and PRs must look like the user wrote them.
 - Prove your work by running it. Run tests, the formatter and the linter before every squash merge. Never claim something works without having run it.
 - If you break one of these rules by accident, stop and tell the user exactly what happened.
 - Before planning or starting a sprint, read `docs/LESSONS.md` and avoid every pitfall listed there.
@@ -347,7 +347,7 @@ Leave out the version in brackets if the sprint has no release. Example: `Sprint
 
 **Body:** use `.github/pull_request_template.md` exactly. Fill every section; write `None` for an empty section, never delete one.
 Remove the template's guidance comments.
-Write in plain, short sentences. No emoji, no marketing language, no AI attribution.
+Write in plain, short sentences. No emoji, no marketing language.
 
 ## Sprint summary
 
@@ -531,6 +531,7 @@ Assume other people will download and run this project.
 - **JavaScript tests:** there are none, and Vitest is not installed. PHPUnit is the project's one test framework (S01-Q1).
 - **Database changes** go in a new numbered file in `root/app/migrations/`. Never edit one that has been released, because it
   does not run again.
-- **Pull requests:** some tools add an AI credit footer to a pull request when they open or edit it. If yours does, give the user the
-  title and body to paste instead.
+- **AI credits:** allowed in commits and pull requests here (D-025). Credit lines such as `Co-Authored-By` go at the end of a commit
+  message, after a blank line, and `.githooks/commit-msg` accepts them. The dev-standards template forbids them, so its rule was taken
+  out of the FIXED sections and the hook. Keep it out when upgrading.
 <!-- END FILL: notes -->

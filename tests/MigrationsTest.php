@@ -19,7 +19,7 @@ final class MigrationsTest extends DatabaseTestCase
         self::assertEqualsCanonicalizing(
             [
                 'locations', 'plants', 'plantings', 'tasks', 'task_occurrences', 'plant_checkins', 'preferences',
-                'weather_cache',
+                'weather_cache', 'notifications', 'care_history',
             ],
             $tables
         );
