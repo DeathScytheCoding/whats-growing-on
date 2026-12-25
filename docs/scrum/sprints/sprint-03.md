@@ -2,7 +2,7 @@
 
 | Field | Value |
 | --- | --- |
-| Status | In review |
+| Status | Ready to merge |
 | Branch | `sprint/03-reminders-and-deleting`, cut from `main` at `399f9fe` |
 | Planned | 2026-12-25 |
 | Approved | 2026-12-25 (D-022) |
