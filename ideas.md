@@ -15,7 +15,7 @@ Each idea is marked with where it came from:
 | [Repeating tasks](#repeating-tasks) | Scythe | Designed, not started |
 | [Yearly seeding](#yearly-seeding) | Scythe | Designed, not started |
 | [Task categories](#task-categories) | Scythe | Designed, not started |
-| [ntfy notifications](#ntfy-notifications) | Scythe | Wanted, details open |
+| [ntfy notifications](#ntfy-notifications) | Scythe | Main choices made, not started |
 | [Custom categories](#custom-categories) | Scythe | Later |
 | [Deleting things](#deleting-plants-areas-and-tasks) | Suggested | Not started |
 | [Working calendar](#calendar) | Suggested | Page is a mock-up |
@@ -54,7 +54,12 @@ Tasks happen once today. The goal is a task that follows the plant's own timelin
 
 Marking the seed planted anchors every task that uses variables.
 
-The task ends at the duration minus the end offset. A reminder that would fall after that never appears.
+The task ends at the duration minus the end offset. A reminder that would fall after that never appears, and one that is still not done by then disappears instead of staying overdue.
+
+Each task lets you choose what its interval counts from:
+
+- **Last done:** fertilizing a week late moves the next one back a week.
+- **Fixed schedule:** the due dates stay the same however late you are.
 
 ### Example
 
@@ -67,11 +72,11 @@ A 90-day plant, with a start offset of 14 days, an interval of 28 and an end off
 | 70 | Yes |
 | 98 | No, it is past day 83 |
 
-This assumes each one is done on its due day.
+With an interval that counts from last done, this assumes each one is done on its due day.
 
 ### Suggested details
 
-- **Count the interval from when the task was last done.** Fertilizing a week late then moves the next one back a week, instead of putting two close together.
+- **Start new tasks on "last done".** It avoids two feedings close together, and you can switch any task to a fixed schedule.
 - **Create only the next task.** Completing one creates the following one, so missed tasks don't pile up.
 - **Wait for planting.** Until the seed is marked planted, its tasks show on the plant as "starts 2 weeks after seeding" and stay out of the to-do list.
 - **Keep variables linked.** Correcting the planted date, or changing 90 days to 100, moves the next due date and the cutoff. Completed tasks keep their dates.
@@ -119,11 +124,16 @@ Suggested built-in categories are seeding (yearly range), fertilizing (offsets),
 
 ## ntfy notifications
 
-**Scythe** wants [ntfy](https://ntfy.sh) support, which sends notifications to a phone or computer. Everything below is **suggested**.
+**Scythe** wants [ntfy](https://ntfy.sh) support, which sends notifications to a phone or computer:
 
-- **Settings:** server address (ntfy.sh or your own), topic, optional access token, time of day, and a button that sends a test.
-- **What to send:** one daily message listing tasks that are due or overdue, and nothing on days with no tasks. Tapping it opens the app.
-- **Also useful:** a message when a seeding range opens, and a last call before it closes.
+- It works with your own ntfy server, which is what Scythe will use, and with ntfy.sh.
+- It sends one daily list, not a message for each task.
+
+**Suggested details:**
+
+- **Settings:** server address, topic, optional access token, time of day, and a button that sends a test.
+- **The daily list:** tasks that are due or overdue, and nothing on days with no tasks. Tapping it opens the app.
+- **Seeding:** the list also says when a seeding range opens, and gives a last call before it closes.
 - **Later:** a "Done" button on the notification. ntfy supports this, but the phone must be able to reach the app, and the app needs a safe way to accept the request.
 
 Things to plan for:
@@ -146,13 +156,6 @@ Things to plan for:
 ## Household Hub
 
 **Scythe, only an idea.** Scythe's Household Hub project may someday show this app's due tasks. It would need a small read-only API. This app has no sign-in, so the API would need its own access token.
-
-## Questions to settle
-
-1. Should the interval count from when the task was last done, or stay on a fixed schedule? Suggested: last done.
-2. If a task is still not done when the cutoff passes, should it disappear or stay overdue? Suggested: disappear, since fertilizing that close to harvest is what the end offset prevents.
-3. Will ntfy use ntfy.sh or your own server? Suggested: support both.
-4. Should reminders be one daily message or one per task? Suggested: one daily message.
 
 ## Already done
 
