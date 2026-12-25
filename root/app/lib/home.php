@@ -2,6 +2,8 @@
 // Data and formatting for the homepage (www/index.php).
 
 require_once __DIR__ . '/db.php';
+require_once __DIR__ . '/pictures.php';
+require_once __DIR__ . '/size.php';
 
 const HOME_PER_PAGE = 8;       // plants or areas on one page, and where areas become the default
 const HOME_SIDEBAR_TASKS = 7;
@@ -193,11 +195,6 @@ function home_due(array $task): string
     return home_past($task['due_date'], 'No date');
 }
 
-function home_height(int|float|string|null $height): string
-{
-    return $height === null ? 'Not measured' : (string) $height;
-}
-
 /** Link to a homepage view, leaving out the parts that are not set. */
 function home_url(array $query): string
 {
@@ -207,10 +204,10 @@ function home_url(array $query): string
 
 // Pieces of HTML that the homepage uses more than once.
 
-function home_picture(?string $path, string $name): void
+function home_picture(?string $file, string $name): void
 {
-    if ($path !== null && $path !== '') {
-        ?><img src="<?= h($path) ?>" class="card-img-top card_img" alt="<?= h($name) ?>"><?php
+    if ($file !== null && $file !== '') {
+        ?><img src="<?= h(picture_url($file)) ?>" class="card-img-top card_img" alt="<?= h($name) ?>"><?php
     } else {
         ?><div class="card-img-top no-picture">No picture yet</div><?php
     }
@@ -231,7 +228,7 @@ function home_next_task(?array $task): void
 function home_plant_facts(array $plant, bool $withArea = false): void
 {
     ?><dl class="plant-facts">
-      <dt>Height</dt><dd><?= h(home_height($plant['height'])) ?></dd>
+      <dt>Height</dt><dd><?= h(show_size($plant['height'])) ?></dd>
       <?php home_next_task($plant['upcoming'][0] ?? null); ?>
 
       <dt>Watered</dt><dd><?= h(home_past($plant['last_watered_at'])) ?></dd>

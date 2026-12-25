@@ -2,6 +2,8 @@
 require_once __DIR__ . '/../lib/db.php';
 require_once __DIR__ . '/../lib/csrf.php';
 require_once __DIR__ . '/../lib/nav.php';
+require_once __DIR__ . '/../lib/pictures.php';
+require_once __DIR__ . '/../lib/size.php';
 
 const LIGHT_LEVELS = ['Full sun', 'Part sun', 'Part shade', 'Full shade'];
 const TASK_TYPES = ['general' => 'General', 'water' => 'Water', 'fertilize' => 'Fertilize'];
@@ -76,6 +78,72 @@ function save_row(string $table, int $id, array $values): int
     $sql = "UPDATE $table SET " . implode(' = ?, ', $columns) . ' = ? WHERE id = ?';
     db()->prepare($sql)->execute([...array_values($values), $id]);
     return $id;
+}
+
+/** A size from the form, in centimetres. $saved is the size already stored, if any. */
+function posted_size(string $key, int|float|null $saved): ?float
+{
+    $typed = posted($key);
+    if ($typed === null) {
+        return null;
+    }
+    // Leaving a size alone keeps its exact value, even when the form shows it rounded.
+    if ($saved !== null && is_numeric($typed) && (float) $typed === size_number($saved)) {
+        return $saved;
+    }
+    return parse_size($typed) ?? throw new FormError('Please enter each size as a number.');
+}
+
+/** One of this plant's log entries. */
+function find_entry(int $id, ?int $plantId): array
+{
+    $entry = find_row('plant_checkins', $id);
+    if (!$entry || $entry['plant_id'] !== $plantId) {
+        throw new FormError('This log entry no longer exists.');
+    }
+    return $entry;
+}
+
+/** Add a log entry to a plant, or change one when $id is set. */
+function save_entry(int $id, ?int $plantId): void
+{
+    if ($plantId === null || !find_row('plants', $plantId)) {
+        throw new FormError('This plant no longer exists.');
+    }
+    $entry = $id ? find_entry($id, $plantId) : null;
+    $values = [
+        'plant_id' => $plantId,
+        'measured_at' => posted_date('measured_at') ?? throw new FormError('Please enter a date.'),
+        'height' => posted_size('height', $entry['height'] ?? null),
+        'spread' => posted_size('spread', $entry['spread'] ?? null),
+        'notes' => posted('notes', 5000),
+    ];
+    // One day of slack, because the browser can be in a later time zone than the container.
+    if ($values['measured_at'] > date('Y-m-d', strtotime('+1 day'))) {
+        throw new FormError('Please enter a date that isn\'t in the future.');
+    }
+
+    $picture = save_uploaded_picture('picture');
+    $values['image_path'] = $picture ?? $entry['image_path'] ?? null;
+    try {
+        if (!array_filter([$values['height'], $values['spread'], $values['notes'], $values['image_path']], fn ($v) => $v !== null)) {
+            throw new FormError('Please add a size, a picture or a note.');
+        }
+        save_row('plant_checkins', $id, $values);
+    } catch (Throwable $error) {
+        delete_picture($picture);
+        throw $error;
+    }
+    if ($picture !== null) {
+        delete_picture($entry['image_path'] ?? null);
+    }
+}
+
+function delete_entry(int $id, ?int $plantId): void
+{
+    $entry = find_entry($id, $plantId);
+    db()->prepare('DELETE FROM plant_checkins WHERE id = ?')->execute([$id]);
+    delete_picture($entry['image_path']);
 }
 
 function complete_task(int $id): void
@@ -188,6 +256,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     'due_date' => posted_date('due_date'),
                 ]);
                 break;
+            case 'save_entry':
+                save_entry($id, $plantId);
+                break;
+            case 'delete_entry':
+                delete_entry((int) ($_POST['entry_id'] ?? 0), $plantId);
+                break;
             case 'complete_task':
                 complete_task((int) ($_POST['task_id'] ?? 0));
                 break;
@@ -199,11 +273,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
         header('Location: ' . page_url($view), true, 303);
         exit;
-    } catch (FormError $error) {
+    } catch (FormError | PictureError $error) {
         http_response_code(422);
-        $form = is_string($action) && preg_match('/^save_(area|plant|task)$/', $action, $match) ? $match[1] : null;
+        $form = is_string($action) && preg_match('/^save_(area|plant|task|entry)$/', $action, $match) ? $match[1] : null;
         if ($form) {
-            $openForm = [$form, array_filter($_POST, 'is_string'), $error->getMessage()];
+            $message = $error->getMessage();
+            // Browsers don't let a page put a chosen file back into a form.
+            if ($error instanceof FormError && ($_FILES['picture']['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE) {
+                $message .= ' You will also need to choose the picture again.';
+            }
+            $openForm = [$form, array_filter($_POST, 'is_string'), $message];
         } else {
             $notice = $error->getMessage();
         }
@@ -261,6 +340,14 @@ $openTasks = $query->fetchAll();
 $query = db()->prepare("$from AND t.status = 'completed' ORDER BY t.completed_at DESC, t.id DESC LIMIT 20");
 $query->execute($args);
 $doneTasks = $query->fetchAll();
+
+// The plant's log, newest first.
+$entries = [];
+if ($plant) {
+    $query = db()->prepare('SELECT * FROM plant_checkins WHERE plant_id = ? ORDER BY measured_at DESC, id DESC');
+    $query->execute([$plantId]);
+    $entries = $query->fetchAll();
+}
 
 // Links from other pages can open a form directly.
 if (!$openForm && $plantParam === 'new') {
@@ -344,6 +431,10 @@ $newTask = $plant ? ['plant_id' => $plant['id']] : [];
 <?php foreach (['Scientific name' => $plant['scientific_name'], 'Cultivar' => $plant['cultivar'], 'Acquired' => show_date($plant['acquired_date'])] as $label => $value): if ($value): ?>
             <dt class="col-sm-3"><?= h($label) ?></dt>
             <dd class="col-sm-9"><?= h($value) ?></dd>
+<?php endif; endforeach; ?>
+<?php foreach (['Height' => 'height', 'Width' => 'spread'] as $label => $column): $sizes = array_filter(array_column($entries, $column), fn ($size) => $size !== null); if ($sizes): ?>
+            <dt class="col-sm-3"><?= $label ?></dt>
+            <dd class="col-sm-9"><?= h(show_size(reset($sizes))) ?></dd>
 <?php endif; endforeach; ?>
             <dt class="col-sm-3">Last watered</dt>
             <dd class="col-sm-9"><?= h(show_timestamp($plant['last_watered_at'])) ?></dd>
@@ -435,18 +526,56 @@ $newTask = $plant ? ['plant_id' => $plant['id']] : [];
             </ul>
           </details>
 <?php endif; ?>
+<?php if ($plant): ?>
+
+          <div class="d-flex align-items-center justify-content-between mt-4 mb-3">
+            <h2 class="h4 mb-0">Log</h2>
+            <button <?= opens_form('entry', ['measured_at' => $today]) ?> class="btn btn-success">Add entry</button>
+          </div>
+<?php if (!$entries): ?>
+          <p class="text-secondary">No entries yet. Add one to record this plant's size, a picture or a note.</p>
+<?php else: ?>
+          <ul class="list-group">
+<?php foreach ($entries as $entry): $date = show_date($entry['measured_at']); ?>
+            <li class="list-group-item d-flex flex-wrap flex-sm-nowrap align-items-start gap-3">
+<?php if ($entry['image_path']): $url = picture_url($entry['image_path']); ?>
+              <a href="<?= h($url) ?>" target="_blank"><img class="log-picture" src="<?= h($url) ?>" loading="lazy" alt="<?= h("{$plant['name']} on $date") ?>"></a>
+<?php endif; ?>
+              <div class="me-auto text-break">
+                <strong><?= h($date) ?></strong>
+<?php $sizes = array_filter(['Height' => $entry['height'], 'Width' => $entry['spread']], fn ($size) => $size !== null); if ($sizes): ?>
+                <div><?= h(implode(', ', array_map(fn ($label, $size) => "$label " . show_size($size), array_keys($sizes), $sizes))) ?></div>
+<?php endif; ?>
+<?php if ($entry['notes'] !== null): ?>
+                <div class="text-secondary"><?= nl2br(h($entry['notes'])) ?></div>
+<?php endif; ?>
+              </div>
+              <div class="d-flex gap-2">
+                <button <?= opens_form('entry', ['height' => size_number($entry['height']), 'spread' => size_number($entry['spread'])] + $entry) ?> class="btn btn-outline-secondary btn-sm">Edit<span class="visually-hidden"> entry from <?= h($date) ?></span></button>
+                <form method="post" action="<?= h(page_url($view)) ?>" data-confirm="Delete the entry from <?= h($date) ?>? This can't be undone.">
+                  <input type="hidden" name="csrf" value="<?= h($csrf) ?>">
+                  <input type="hidden" name="action" value="delete_entry">
+                  <input type="hidden" name="entry_id" value="<?= h($entry['id']) ?>">
+                  <button class="btn btn-outline-danger btn-sm">Delete<span class="visually-hidden"> entry from <?= h($date) ?></span></button>
+                </form>
+              </div>
+            </li>
+<?php endforeach; ?>
+          </ul>
+<?php endif; ?>
+<?php endif; ?>
         </main>
       </div>
     </div>
 
 <?php
-/** Opening and closing markup shared by the three forms. */
+/** Opening and closing markup shared by the forms. */
 function form_start(string $form, string $csrf, array $view): void
 {
     ?>
     <div class="modal fade" id="<?= $form ?>-modal" tabindex="-1" aria-labelledby="<?= $form ?>-title" aria-hidden="true">
       <div class="modal-dialog">
-        <form class="modal-content" method="post" action="<?= h(page_url($view)) ?>">
+        <form class="modal-content" method="post" enctype="multipart/form-data" action="<?= h(page_url($view)) ?>">
           <div class="modal-header">
             <h2 class="modal-title h5" id="<?= $form ?>-title"></h2>
             <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
@@ -557,6 +686,32 @@ function form_end(): void
               <textarea class="form-control" id="task-description" name="description" rows="3" maxlength="5000"></textarea>
             </div>
 <?php form_end(); ?>
+
+<?php if ($plant): ?>
+<?php form_start('entry', $csrf, $view); ?>
+            <div class="mb-3">
+              <label class="form-label" for="entry-date">Date</label>
+              <input class="form-control" id="entry-date" name="measured_at" type="date" required>
+            </div>
+            <div class="row mb-3">
+<?php foreach (['height' => 'Height', 'spread' => 'Width'] as $name => $label): ?>
+              <div class="col">
+                <label class="form-label" for="entry-<?= $name ?>"><?= $label ?> (<?= size_unit() ?>)</label>
+                <input class="form-control" id="entry-<?= $name ?>" name="<?= $name ?>" type="number" min="0" step="any" inputmode="decimal">
+              </div>
+<?php endforeach; ?>
+            </div>
+            <div class="mb-3">
+              <label class="form-label" for="entry-picture">Picture</label>
+              <input class="form-control" id="entry-picture" name="picture" type="file" accept="image/jpeg,image/png,image/webp" data-max-bytes="<?= picture_max_bytes() ?>" data-too-large="<?= h(picture_too_large()) ?>" aria-describedby="entry-picture-help">
+              <div class="form-text" id="entry-picture-help">JPEG, PNG or WebP. When editing, a new picture replaces the old one.</div>
+            </div>
+            <div>
+              <label class="form-label" for="entry-notes">Notes</label>
+              <textarea class="form-control" id="entry-notes" name="notes" rows="3" maxlength="5000"></textarea>
+            </div>
+<?php form_end(); ?>
+<?php endif; ?>
 
 <?php if ($openForm): [$form, $values, $error] = $openForm; ?>
     <button <?= opens_form($form, $values) ?> data-error="<?= h($error) ?>" id="open-on-load" hidden></button>
