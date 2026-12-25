@@ -14,11 +14,10 @@ An open-source gardening planner and task scheduler
 - **Plant log:** record each plant's size, pictures and notes over time.
 - **Homepage:** see your plants, the tasks due this week and today's weather in one place.
 - **Weather:** a 7-day forecast for your garden from [Open-Meteo](https://open-meteo.com/), with no account needed.
-- **Notifications:** connect the app to your own [ntfy](https://ntfy.sh) server or to ntfy.sh, on the settings page.
+- **Daily reminders:** get one message a day with everything that needs doing, through your own [ntfy](https://ntfy.sh) server or ntfy.sh.
 - **Your units:** inches and °F, or centimetres and °C.
 
-The calendar page is still a mock-up. Phone notifications are among the plans in the
-[backlog](docs/scrum/BACKLOG.md).
+The calendar page is still a mock-up. A real one is planned in the [backlog](docs/scrum/BACKLOG.md).
 
 ## Requirements
 
@@ -61,8 +60,17 @@ Location, units and notifications are on the app's settings page. The container 
 | --- | --- |
 | `-p 8080:80` | The port to open in the browser. Change the first number to use another one |
 | `-v whats-growing-on-data:/app/data` | Where the database and pictures are kept. Without it they are lost when the container is removed |
-| `-e TZ=America/New_York` | Your time zone, so that "today" and overdue tasks are right. The default is UTC |
+| `-e TZ=America/New_York` | Your time zone, so that "today", overdue tasks and the time of the daily list are right. The default is UTC |
 | `-e PUID=1000 -e PGID=1000` | The user and group that own the files, for when `/app/data` is a folder on your computer |
+
+### Daily reminders
+
+1. Install the [ntfy app](https://ntfy.sh) on your phone, or open your ntfy server in a browser.
+2. On the settings page, enter your server's address and a topic, or keep the ones suggested. Add an access token if your server needs one.
+3. Subscribe to the same topic in ntfy, then press "Save and send a test".
+
+The list has overdue tasks, tasks due that day, and date ranges that open or close. No message is sent on a day with nothing to do.
+If the server cannot be reached, the app tries again until midnight. `docker logs` shows what happened.
 
 ## Development
 

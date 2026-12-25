@@ -40,6 +40,8 @@
 | D-020 | 2026-12-24 | New fertilizing tasks start with 2 weeks after planting, every 4 weeks, until 1 week before harvest, and new watering tasks with every 7 days from today | The first is Scythe's own example; both are only a starting point in the form | Agent | Accepted | F-14, B-011 |
 | D-021 | 2026-12-25 | How the ntfy settings, the daily list and deleting behave in detail: the recommendations S03-Q1 to S03-Q6 in the sprint 03 plan | The backlog left these as suggestions, and they change what the user sees. The spec is updated once they are approved | Agent | Accepted | F-15, F-16, B-012 to B-014 |
 | D-022 | 2026-12-25 | Sprint 03 plan approved; S03-Q1 to S03-Q7 as recommended | This accepts D-021. The calendar and the checks on GitHub wait for a later sprint | User | Accepted | Sprint 03, `docs/SPEC.md` |
+| D-023 | 2026-12-25 | A day whose list was empty at the chosen time is finished: a task added later that day is not sent. A range that opened while no list could be sent is in the next one | One predictable message a day, and an opening is never missed | Agent | Accepted | F-15, B-013 |
+| D-024 | 2026-12-25 | A saved access token is dropped when the server address changes, and redirects from an ntfy server are not followed | The token and the list must never reach another server (NF-6) | Agent | Accepted | NF-6, B-012 |
 
 ## Decision records
 

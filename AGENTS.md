@@ -28,9 +28,9 @@ and must follow it exactly. When a rule here conflicts with your own habits or d
 | Run the project | `docker build -t whats-growing-on . && docker run --rm -p 8080:80 -v whats-growing-on-data:/app/data whats-growing-on`, then open http://localhost:8080 |
 | Run tests | `vendor/bin/phpunit tests` |
 | Format | `vendor/bin/php-cs-fixer fix && npm run format` |
-| Format the startup scripts | `docker run --rm -v "$PWD:/mnt" -w /mnt mvdan/shfmt:v3 -i 4 -ci -w root/custom-cont-init.d/10-init root/custom-cont-init.d/20-db-init` |
+| Format the startup scripts | `docker run --rm -v "$PWD:/mnt" -w /mnt mvdan/shfmt:v3 -i 4 -ci -w root/custom-cont-init.d/* root/custom-services.d/*` |
 | Lint | `vendor/bin/php-cs-fixer fix --dry-run --diff && vendor/bin/phpstan analyse && npm run lint` |
-| Lint the startup scripts | `docker run --rm -v "$PWD:/mnt" koalaman/shellcheck:stable root/custom-cont-init.d/10-init root/custom-cont-init.d/20-db-init` |
+| Lint the startup scripts | `docker run --rm -v "$PWD:/mnt" koalaman/shellcheck:stable root/custom-cont-init.d/* root/custom-services.d/*` |
 | Security audit | `composer audit && npm audit --audit-level=moderate` |
 
 ## Layout
@@ -38,8 +38,10 @@ and must follow it exactly. When a rule here conflicts with your own habits or d
 - `root/` is copied over the container's file system as it is:
   - `root/app/www/`: the pages, styles, scripts and pictures that nginx serves
   - `root/app/lib/`: shared PHP, outside the web root
+  - `root/app/bin/`: scripts that the container runs by itself
   - `root/app/migrations/`: numbered SQL files, each run once
   - `root/custom-cont-init.d/`: scripts that run when the container starts, including the migrations
+  - `root/custom-services.d/`: scripts that keep running while the container does, such as the one that sends the daily list
   - `root/config/` and `root/defaults/`: the nginx site settings
 - `tests/`: PHPUnit tests
 - `docs/`: the specification, decisions, issues, lessons, handoff and all planning

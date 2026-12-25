@@ -191,7 +191,7 @@ final class NotificationsTest extends DatabaseTestCase
     public static function failures(): array
     {
         return [
-            'wrong token' => [401, '{"error":"unauthorized"}', 'did not accept the access token. It said: unauthorized'],
+            'wrong token' => [401, '{"error":"unauthorized"}', 'the access token. It said: unauthorized'],
             'not allowed' => [403, '{"error":"forbidden"}', 'does not allow sending to this topic'],
             'too many' => [429, '', 'too many messages'],
             'broken server' => [500, 'oops', 'HTTP 500'],

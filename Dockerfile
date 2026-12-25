@@ -4,8 +4,8 @@ FROM lscr.io/linuxserver/nginx:latest
 # The base image already runs PHP-FPM on 127.0.0.1:9000, with pdo_sqlite and curl
 RUN apk add --no-cache sqlite
 
-# Custom site content and init scripts
+# Custom site content, init scripts and services
 COPY root/ /
-RUN chmod +x /custom-cont-init.d/10-init /custom-cont-init.d/20-db-init
+RUN chmod +x /custom-cont-init.d/10-init /custom-cont-init.d/20-db-init /custom-services.d/daily-list
 
 EXPOSE 80

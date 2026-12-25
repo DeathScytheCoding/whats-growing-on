@@ -18,7 +18,8 @@ Things in this codebase that look wrong or harmless but break something if chang
   must never be two open rows in a series. `complete_task()` and `reopen_task()` take care of that, so never change `status` directly.
 - `due_date`, `ends_on` and `status` of repeating tasks are worked out by `reschedule()`. Code that changes a planted date or a plant's
   duration must call `reschedule_plant()` afterwards, and code that changes seeding dates must call `update_seeding_task()` first.
-- Nothing runs in the background. A page that reads tasks must call `refresh_tasks()` first, or it shows yesterday's to-do list.
+- Only the daily list runs in the background. A page that reads tasks must call `refresh_tasks()` first, or it shows yesterday's
+  to-do list.
 
 ## Pitfalls and workarounds
 
