@@ -337,6 +337,9 @@ Items B-008 to B-019 came from `ideas.md`. In their details, **Scythe** marks wh
 - **Acceptance criteria:**
   - A server address and topic can be saved, for a private server or for ntfy.sh
   - A test message reaches the topic, and a failure shows what went wrong
+  - Proposed 2026-12-25 (S03-Q3): a server that needs an access token works with one, and no page ever shows the saved token
+  - Proposed 2026-12-25 (S03-Q3): an invalid address or topic is refused with a reason, and the app suggests a random topic
+  - Proposed 2026-12-25: the daily message can be turned off without losing the settings, and nothing is sent until it is set up
 - **Details from `ideas.md`:**
 
   **Scythe** wants [ntfy](https://ntfy.sh) support, which sends notifications to a phone or computer:
@@ -369,6 +372,11 @@ Items B-008 to B-019 came from `ideas.md`. In their details, **Scythe** marks wh
 - **Acceptance criteria:**
   - The message is sent once a day, as one list and not one message per task
   - Restarting the container does not send the same day's list twice
+  - Proposed 2026-12-25 (S03-Q1): the list holds overdue tasks, tasks due today and seeding ranges that open or close today, and nothing is sent when there are none
+  - Proposed 2026-12-25 (S03-Q2): the list is sent at the chosen time in the container's time zone, without anyone opening the app
+  - Proposed 2026-12-25 (S03-Q2): after a failure it is tried again the same day, and the reason is in the container's log
+  - Proposed 2026-12-25: a list too long for one message is shortened, and says how many more tasks there are
+  - Proposed 2026-12-25 (S03-Q4): tapping the message opens the app when its address is set
 - **Notes:**
   - 2026-12-24: `ideas.md` suggested building B-008 to B-011 together, because they share database changes, and ntfy next
   - 2026-12-24: suggested, not confirmed: the daily list holds due and overdue tasks and is not sent on days without any
@@ -386,6 +394,8 @@ Items B-008 to B-019 came from `ideas.md`. In their details, **Scythe** marks wh
   - Deleting asks first and says what else will be removed
   - Deleting a plant removes its tasks, its log and its picture files
   - Deleting an area keeps its plants, which then have no area
+  - Proposed 2026-12-25 (S03-Q5): deleting a repeating task stops it, and its completed tasks stay
+  - Proposed 2026-12-25 (S03-Q5): a completed one-time task can be deleted, and the plant's last watered and fertilized dates stay
 - **Details from `ideas.md`:**
 
   **Suggested.** The app can add and edit these but not delete them. Deleting a plant also deletes its tasks and log, so it should ask first. It must also remove the plant's picture files. An archive option would keep the history of plants that are finished.

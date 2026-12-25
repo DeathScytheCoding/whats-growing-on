@@ -20,9 +20,6 @@ Approved and waiting for a sprint, in priority order.
 
 | ID | Backlog item | Detail |
 | --- | --- | --- |
-| B-012 | ntfy settings | Approved 2026-12-24 (D-015) |
-| B-013 | Daily ntfy list | Approved 2026-12-24 (D-015) |
-| B-014 | Plant, area and task deletion | Approved 2026-12-24 (D-015) |
 | B-015 | Working calendar | Approved 2026-12-24 (D-015) |
 | B-022 | Checks on GitHub | Approved 2026-12-24 (D-015) |
 | B-024 | Container page check | Approved 2026-12-24 (D-015) |
@@ -36,7 +33,9 @@ In the current sprint plan, not started yet.
 
 | ID | Backlog item | Sprint |
 | --- | --- | --- |
-| — | Nothing here | |
+| B-012 | ntfy settings | Sprint 03 |
+| B-013 | Daily ntfy list | Sprint 03 |
+| B-014 | Plant, area and task deletion | Sprint 03 |
 
 ## In progress
 
