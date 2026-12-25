@@ -2,3 +2,7 @@
 .github
 README.md
 LICENSE
+vendor
+node_modules
+tests
+docs

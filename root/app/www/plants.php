@@ -1,4 +1,9 @@
 <?php
+
+declare(strict_types=1);
+
+// The plants page: areas, plants, their tasks and logs, and the forms that change them.
+
 require_once __DIR__ . '/../lib/db.php';
 require_once __DIR__ . '/../lib/csrf.php';
 require_once __DIR__ . '/../lib/nav.php';
@@ -12,35 +17,47 @@ const CARE_COLUMNS = ['water' => 'last_watered_at', 'fertilize' => 'last_fertili
 const COMPLETED_TASK_MESSAGE = 'This task is completed. Reopen it to make changes.';
 
 /** A problem with what was typed, shown to the user inside the form. */
-class FormError extends Exception {}
+class FormError extends Exception
+{
+}
 
 /** A trimmed text field from the submitted form, or null when left blank. */
 function posted(string $key, int $maxLength = 200): ?string
 {
     $value = $_POST[$key] ?? '';
     $value = is_string($value) ? trim($value) : '';
-    if (iconv_strlen($value, 'UTF-8') === false) {
+    if (iconv_strlen($value, 'UTF-8') === false)
+    {
         throw new FormError('That text contains characters that can\'t be saved.');
     }
-    if (iconv_strlen($value, 'UTF-8') > $maxLength) {
+    if (iconv_strlen($value, 'UTF-8') > $maxLength)
+    {
         throw new FormError("Please keep each field under $maxLength characters.");
     }
     return $value === '' ? null : $value;
 }
 
+/** A date field from the submitted form as YYYY-MM-DD, or null when left blank. */
 function posted_date(string $key): ?string
 {
     $value = posted($key);
-    if ($value === null) {
+    if ($value === null)
+    {
         return null;
     }
     $date = DateTime::createFromFormat('!Y-m-d', $value);
-    if (!$date || $date->format('Y-m-d') !== $value) {
+    if (!$date || $date->format('Y-m-d') !== $value)
+    {
         throw new FormError('Please enter a real date.');
     }
     return $value;
 }
 
+/**
+ * One row of a table, or null when it does not exist.
+ *
+ * @return array<string, mixed>|null
+ */
 function find_row(string $table, int $id): ?array
 {
     // $table is always one of this file's own literals, never user input.
@@ -53,26 +70,34 @@ function find_row(string $table, int $id): ?array
 function posted_reference(string $key, string $table): ?int
 {
     $id = (int) posted($key);
-    if ($id === 0) {
+    if ($id === 0)
+    {
         return null;
     }
-    if (!find_row($table, $id)) {
+    if (!find_row($table, $id))
+    {
         throw new FormError('That choice no longer exists. Please pick another.');
     }
     return $id;
 }
 
-/** Insert a row, or update it when $id is set. Returns the row's id. */
+/**
+ * Insert a row, or update it when $id is set. Returns the row's id.
+ *
+ * @param array<string, float|int|string|null> $values column names and their new values
+ */
 function save_row(string $table, int $id, array $values): int
 {
     $columns = array_keys($values);
-    if ($id === 0) {
+    if ($id === 0)
+    {
         $sql = "INSERT INTO $table (" . implode(', ', $columns) . ') VALUES ('
             . implode(', ', array_fill(0, count($columns), '?')) . ')';
         db()->prepare($sql)->execute(array_values($values));
         return (int) db()->lastInsertId();
     }
-    if (!find_row($table, $id)) {
+    if (!find_row($table, $id))
+    {
         throw new FormError('This no longer exists, so it can\'t be changed.');
     }
     $sql = "UPDATE $table SET " . implode(' = ?, ', $columns) . ' = ? WHERE id = ?';
@@ -84,21 +109,29 @@ function save_row(string $table, int $id, array $values): int
 function posted_size(string $key, int|float|null $saved): ?float
 {
     $typed = posted($key);
-    if ($typed === null) {
+    if ($typed === null)
+    {
         return null;
     }
     // Leaving a size alone keeps its exact value, even when the form shows it rounded.
-    if ($saved !== null && is_numeric($typed) && (float) $typed === size_number($saved)) {
+    if ($saved !== null && is_numeric($typed) && (float) $typed === size_number($saved))
+    {
         return $saved;
     }
     return parse_size($typed) ?? throw new FormError('Please enter each size as a number.');
 }
 
-/** One of this plant's log entries. */
+/**
+ * One of this plant's log entries.
+ *
+ * @return array<string, mixed>
+ * @throws FormError when the plant has no such entry
+ */
 function find_entry(int $id, ?int $plantId): array
 {
     $entry = find_row('plant_checkins', $id);
-    if (!$entry || $entry['plant_id'] !== $plantId) {
+    if (!$entry || $entry['plant_id'] !== $plantId)
+    {
         throw new FormError('This log entry no longer exists.');
     }
     return $entry;
@@ -107,7 +140,8 @@ function find_entry(int $id, ?int $plantId): array
 /** Add a log entry to a plant, or change one when $id is set. */
 function save_entry(int $id, ?int $plantId): void
 {
-    if ($plantId === null || !find_row('plants', $plantId)) {
+    if ($plantId === null || !find_row('plants', $plantId))
+    {
         throw new FormError('This plant no longer exists.');
     }
     $entry = $id ? find_entry($id, $plantId) : null;
@@ -119,26 +153,33 @@ function save_entry(int $id, ?int $plantId): void
         'notes' => posted('notes', 5000),
     ];
     // One day of slack, because the browser can be in a later time zone than the container.
-    if ($values['measured_at'] > date('Y-m-d', strtotime('+1 day'))) {
+    if ($values['measured_at'] > date('Y-m-d', strtotime('+1 day')))
+    {
         throw new FormError('Please enter a date that isn\'t in the future.');
     }
 
     $picture = save_uploaded_picture('picture');
     $values['image_path'] = $picture ?? $entry['image_path'] ?? null;
-    try {
-        if (!array_filter([$values['height'], $values['spread'], $values['notes'], $values['image_path']], fn ($v) => $v !== null)) {
+    try
+    {
+        if (!array_filter([$values['height'], $values['spread'], $values['notes'], $values['image_path']], fn ($v) => $v !== null))
+        {
             throw new FormError('Please add a size, a picture or a note.');
         }
         save_row('plant_checkins', $id, $values);
-    } catch (Throwable $error) {
+    }
+    catch (Throwable $error)
+    {
         delete_picture($picture);
         throw $error;
     }
-    if ($picture !== null) {
+    if ($picture !== null)
+    {
         delete_picture($entry['image_path'] ?? null);
     }
 }
 
+/** Delete a log entry and its picture. */
 function delete_entry(int $id, ?int $plantId): void
 {
     $entry = find_entry($id, $plantId);
@@ -146,30 +187,36 @@ function delete_entry(int $id, ?int $plantId): void
     delete_picture($entry['image_path']);
 }
 
+/** Mark a task as completed, and update its plant's care date. */
 function complete_task(int $id): void
 {
     $now = gmdate('Y-m-d H:i:s');
     db()->beginTransaction();
     $update = db()->prepare("UPDATE tasks SET status = 'completed', completed_at = ? WHERE id = ? AND status <> 'completed'");
     $update->execute([$now, $id]);
-    if ($update->rowCount() === 1) {
+    if ($update->rowCount() === 1)
+    {
         $task = find_row('tasks', $id);
         $column = CARE_COLUMNS[$task['task_type']] ?? null;
-        if ($column && $task['plant_id']) {
+        if ($column && $task['plant_id'])
+        {
             db()->prepare("UPDATE plants SET $column = ? WHERE id = ?")->execute([$now, $task['plant_id']]);
         }
     }
     db()->commit();
 }
 
+/** Undo complete_task(), putting back the plant's earlier care date. */
 function reopen_task(int $id): void
 {
     db()->beginTransaction();
     $task = find_row('tasks', $id);
-    if ($task && $task['status'] === 'completed') {
+    if ($task && $task['status'] === 'completed')
+    {
         db()->prepare("UPDATE tasks SET status = 'pending', completed_at = NULL WHERE id = ?")->execute([$id]);
         $column = CARE_COLUMNS[$task['task_type']] ?? null;
-        if ($column && $task['plant_id']) {
+        if ($column && $task['plant_id'])
+        {
             // Fall back to the previous completed task, if this one set the plant's date.
             db()->prepare(
                 "UPDATE plants SET $column = (
@@ -182,11 +229,17 @@ function reopen_task(int $id): void
     db()->commit();
 }
 
+/**
+ * Link to a view of this page.
+ *
+ * @param array<string, int|string> $params
+ */
 function page_url(array $params = []): string
 {
     return 'plants.php' . ($params ? '?' . http_build_query($params) : '');
 }
 
+/** A stored date in words, or an empty string when there is none. */
 function show_date(?string $date): string
 {
     return $date ? date('M j, Y', strtotime($date)) : '';
@@ -198,7 +251,11 @@ function show_timestamp(?string $utc): string
     return $utc ? date('M j, Y', strtotime($utc . ' UTC')) : 'Not yet';
 }
 
-/** Attributes for a button that opens a form filled with $values. */
+/**
+ * Attributes for a button that opens a form filled with $values.
+ *
+ * @param array<string, mixed> $values
+ */
 function opens_form(string $form, array $values = []): string
 {
     $json = json_encode((object) $values, JSON_INVALID_UTF8_SUBSTITUTE);
@@ -217,14 +274,18 @@ $view = $plantId !== null ? ['plantId' => $plantId] : ($areaId !== null ? ['area
 $openForm = null; // Which form to show as the page loads: [form, values, error]
 $notice = null;
 
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+if ($_SERVER['REQUEST_METHOD'] === 'POST')
+{
     $action = $_POST['action'] ?? '';
     $id = (int) ($_POST['id'] ?? 0);
-    try {
-        if (!csrf_valid()) {
+    try
+    {
+        if (!csrf_valid())
+        {
             throw new FormError('This page was out of date. Please try again.');
         }
-        switch ($action) {
+        switch ($action)
+        {
             case 'save_area':
                 save_row('locations', $id, [
                     'name' => posted('name') ?? throw new FormError('Please give the area a name.'),
@@ -244,7 +305,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 break;
             case 'save_task':
                 // Editing a completed task could leave the wrong plant marked as watered or fertilized.
-                if ((find_row('tasks', $id)['status'] ?? null) === 'completed') {
+                if ((find_row('tasks', $id)['status'] ?? null) === 'completed')
+                {
                     throw new FormError(COMPLETED_TASK_MESSAGE);
                 }
                 $type = posted('task_type') ?? 'general';
@@ -273,17 +335,23 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
         header('Location: ' . page_url($view), true, 303);
         exit;
-    } catch (FormError | PictureError $error) {
+    }
+    catch (FormError | PictureError $error)
+    {
         http_response_code(422);
         $form = is_string($action) && preg_match('/^save_(area|plant|task|entry)$/', $action, $match) ? $match[1] : null;
-        if ($form) {
+        if ($form)
+        {
             $message = $error->getMessage();
             // Browsers don't let a page put a chosen file back into a form.
-            if ($error instanceof FormError && ($_FILES['picture']['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE) {
+            if ($error instanceof FormError && ($_FILES['picture']['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE)
+            {
                 $message .= ' You will also need to choose the picture again.';
             }
             $openForm = [$form, array_filter($_POST, 'is_string'), $message];
-        } else {
+        }
+        else
+        {
             $notice = $error->getMessage();
         }
     }
@@ -305,16 +373,22 @@ $unassigned = count(array_filter($allPlants, fn ($p) => $p['location_id'] === nu
 $plant = null;
 $area = null;
 $heading = 'All plants';
-if ($plantId !== null) {
+if ($plantId !== null)
+{
     $plant = find_row('plants', $plantId);
     $heading = $plant['name'] ?? 'Plant not found';
-} elseif ($areaId === 0) {
+}
+elseif ($areaId === 0)
+{
     $heading = 'No area';
-} elseif ($areaId !== null) {
+}
+elseif ($areaId !== null)
+{
     $area = find_row('locations', $areaId);
     $heading = $area['name'] ?? 'Area not found';
 }
-if (($plantId !== null && !$plant) || ($areaId && !$area)) {
+if (($plantId !== null && !$plant) || ($areaId && !$area))
+{
     http_response_code(404);
 }
 $plants = $areaId === null
@@ -324,12 +398,17 @@ $plants = $areaId === null
 // Tasks for the same view as the plants.
 $where = '1 = 1';
 $args = [];
-if ($plantId !== null) {
+if ($plantId !== null)
+{
     $where = 't.plant_id = ?';
     $args = [$plantId];
-} elseif ($areaId === 0) {
+}
+elseif ($areaId === 0)
+{
     $where = 't.plant_id IS NOT NULL AND p.location_id IS NULL';
-} elseif ($areaId !== null) {
+}
+elseif ($areaId !== null)
+{
     $where = 'p.location_id = ?';
     $args = [$areaId];
 }
@@ -343,20 +422,27 @@ $doneTasks = $query->fetchAll();
 
 // The plant's log, newest first.
 $entries = [];
-if ($plant) {
+if ($plant)
+{
     $query = db()->prepare('SELECT * FROM plant_checkins WHERE plant_id = ? ORDER BY measured_at DESC, id DESC');
     $query->execute([$plantId]);
     $entries = $query->fetchAll();
 }
 
 // Links from other pages can open a form directly.
-if (!$openForm && $plantParam === 'new') {
+if (!$openForm && $plantParam === 'new')
+{
     $openForm = ['plant', [], null];
-} elseif (!$openForm && is_string($_GET['taskId'] ?? null) && ctype_digit($_GET['taskId'])) {
+}
+elseif (!$openForm && is_string($_GET['taskId'] ?? null) && ctype_digit($_GET['taskId']))
+{
     $task = find_row('tasks', (int) $_GET['taskId']);
-    if ($task && $task['status'] === 'completed') {
+    if ($task && $task['status'] === 'completed')
+    {
         $notice = COMPLETED_TASK_MESSAGE;
-    } elseif ($task) {
+    }
+    elseif ($task)
+    {
         $openForm = ['task', $task, null];
     }
 }
@@ -432,7 +518,8 @@ $newTask = $plant ? ['plant_id' => $plant['id']] : [];
             <dt class="col-sm-3"><?= h($label) ?></dt>
             <dd class="col-sm-9"><?= h($value) ?></dd>
 <?php endif; endforeach; ?>
-<?php foreach (['Height' => 'height', 'Width' => 'spread'] as $label => $column): $sizes = array_filter(array_column($entries, $column), fn ($size) => $size !== null); if ($sizes): ?>
+<?php foreach (['Height' => 'height', 'Width' => 'spread'] as $label => $column): $sizes = array_filter(array_column($entries, $column), fn ($size) => $size !== null);
+    if ($sizes): ?>
             <dt class="col-sm-3"><?= $label ?></dt>
             <dd class="col-sm-9"><?= h(show_size(reset($sizes))) ?></dd>
 <?php endif; endforeach; ?>
@@ -543,7 +630,8 @@ $newTask = $plant ? ['plant_id' => $plant['id']] : [];
 <?php endif; ?>
               <div class="me-auto text-break">
                 <strong><?= h($date) ?></strong>
-<?php $sizes = array_filter(['Height' => $entry['height'], 'Width' => $entry['spread']], fn ($size) => $size !== null); if ($sizes): ?>
+<?php $sizes = array_filter(['Height' => $entry['height'], 'Width' => $entry['spread']], fn ($size) => $size !== null);
+    if ($sizes): ?>
                 <div><?= h(implode(', ', array_map(fn ($label, $size) => "$label " . show_size($size), array_keys($sizes), $sizes))) ?></div>
 <?php endif; ?>
 <?php if ($entry['notes'] !== null): ?>
@@ -569,10 +657,14 @@ $newTask = $plant ? ['plant_id' => $plant['id']] : [];
     </div>
 
 <?php
-/** Opening and closing markup shared by the forms. */
-function form_start(string $form, string $csrf, array $view): void
-{
-    ?>
+    /**
+ * The opening markup shared by the forms. Close it with form_end().
+ *
+ * @param array<string, int> $view the view to come back to after saving
+ */
+    function form_start(string $form, string $csrf, array $view): void
+    {
+        ?>
     <div class="modal fade" id="<?= $form ?>-modal" tabindex="-1" aria-labelledby="<?= $form ?>-title" aria-hidden="true">
       <div class="modal-dialog">
         <form class="modal-content" method="post" enctype="multipart/form-data" action="<?= h(page_url($view)) ?>">
@@ -586,8 +678,9 @@ function form_start(string $form, string $csrf, array $view): void
             <input type="hidden" name="action" value="save_<?= $form ?>">
             <input type="hidden" name="id">
 <?php
-}
+    }
 
+/** The closing markup shared by the forms. */
 function form_end(): void
 {
     ?>

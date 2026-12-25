@@ -1,4 +1,6 @@
 <?php
+
+declare(strict_types=1);
 // Weather and place search from Open-Meteo (https://open-meteo.com), which needs no API key.
 // Its licence asks for a visible link wherever the data is shown: see weather_credit().
 require_once __DIR__ . '/db.php';
@@ -7,7 +9,11 @@ const WEATHER_FRESH_SECONDS = 1800;      // reuse a forecast for 30 minutes
 const WEATHER_RETRY_SECONDS = 120;       // after a failure, wait before asking again
 const WEATHER_MAX_AGE_SECONDS = 21600;   // never show a forecast older than 6 hours
 
-/** GET a JSON object. Returns null on any failure, and logs why. */
+/**
+ * GET a JSON object. Returns null on any failure, and logs why.
+ *
+ * @return array<string, mixed>|null
+ */
 function http_get_json(string $url): ?array
 {
     $curl = curl_init($url);
@@ -19,7 +25,8 @@ function http_get_json(string $url): ?array
     $body = curl_exec($curl);
     $status = curl_getinfo($curl, CURLINFO_RESPONSE_CODE);
     $data = is_string($body) ? json_decode($body, true) : null;
-    if ($status !== 200 || !is_array($data)) {
+    if ($status !== 200 || !is_array($data))
+    {
         error_log('Open-Meteo request failed: HTTP ' . $status . ' ' . curl_error($curl));
         return null;
     }
@@ -29,16 +36,21 @@ function http_get_json(string $url): ?array
 /**
  * Places matching a town name or postal code, each with label, latitude and longitude.
  * Returns null when the search service cannot be reached.
+ *
+ * @return list<array{label: string, latitude: float|int, longitude: float|int}>|null
  */
 function search_places(string $query): ?array
 {
     $data = http_get_json('https://geocoding-api.open-meteo.com/v1/search?' . http_build_query(['name' => $query, 'count' => 10]));
-    if ($data === null) {
+    if ($data === null)
+    {
         return null;
     }
     $places = [];
-    foreach ($data['results'] ?? [] as $place) {
-        if (!isset($place['name'], $place['latitude'], $place['longitude'])) {
+    foreach ($data['results'] ?? [] as $place)
+    {
+        if (!isset($place['name'], $place['latitude'], $place['longitude']))
+        {
             continue;
         }
         $parts = array_filter([$place['name'], $place['admin1'] ?? '', $place['country'] ?? '']);
@@ -54,6 +66,9 @@ function search_places(string $query): ?array
 /**
  * Weather for the saved location, or null when there is none to show.
  * Keys: current, days (today first), degree, amount, fetched_at, stale.
+ *
+ * @param array<string, mixed> $prefs
+ * @return array<string, mixed>|null
  */
 function get_weather(array $prefs): ?array
 {
@@ -64,9 +79,11 @@ function get_weather(array $prefs): ?array
     $row = $select->fetch() ?: ['payload' => null, 'fetched_at' => 0, 'attempted_at' => 0];
 
     $fresh = $now - $row['fetched_at'] < WEATHER_FRESH_SECONDS;
-    if (!$fresh && $now - $row['attempted_at'] >= WEATHER_RETRY_SECONDS) {
+    if (!$fresh && $now - $row['attempted_at'] >= WEATHER_RETRY_SECONDS)
+    {
         $payload = fetch_forecast($prefs);
-        if ($payload !== null) {
+        if ($payload !== null)
+        {
             $row['payload'] = json_encode($payload);
             $row['fetched_at'] = $now;
             $fresh = true;
@@ -78,7 +95,8 @@ function get_weather(array $prefs): ?array
         )->execute([$key, $row['payload'], $row['fetched_at'], $now]);
     }
 
-    if ($row['payload'] === null || $now - $row['fetched_at'] > WEATHER_MAX_AGE_SECONDS) {
+    if ($row['payload'] === null || $now - $row['fetched_at'] > WEATHER_MAX_AGE_SECONDS)
+    {
         return null;
     }
     $data = json_decode($row['payload'], true);
@@ -86,8 +104,10 @@ function get_weather(array $prefs): ?array
     // Dates are in the garden's own time zone, so work out "today" there.
     $today = gmdate('Y-m-d', $now + $data['utc_offset_seconds']);
     $days = [];
-    foreach ($data['daily']['time'] as $i => $date) {
-        if ($date < $today) {
+    foreach ($data['daily']['time'] as $i => $date)
+    {
+        if ($date < $today)
+        {
             continue;
         }
         $days[] = [
@@ -100,7 +120,8 @@ function get_weather(array $prefs): ?array
             'rain_amount' => $data['daily']['precipitation_sum'][$i] ?? null,
         ];
     }
-    if ($days === []) {
+    if ($days === [])
+    {
         return null;
     }
     $imperial = $prefs['units'] === 'imperial';
@@ -114,6 +135,12 @@ function get_weather(array $prefs): ?array
     ];
 }
 
+/**
+ * Ask Open-Meteo for a 7-day forecast. Returns null when it has none to give.
+ *
+ * @param array<string, mixed> $prefs
+ * @return array<string, mixed>|null
+ */
 function fetch_forecast(array $prefs): ?array
 {
     $imperial = $prefs['units'] === 'imperial';
@@ -128,7 +155,8 @@ function fetch_forecast(array $prefs): ?array
         'forecast_days' => 7,
     ]));
     if (!isset($data['current']['temperature_2m'], $data['daily']['time'], $data['utc_offset_seconds'])
-        || !is_array($data['daily']['time'])) {
+        || !is_array($data['daily']['time']))
+    {
         return null;
     }
     return $data;
@@ -137,7 +165,8 @@ function fetch_forecast(array $prefs): ?array
 /** Plain words for a WMO weather code. */
 function weather_text(?int $code): string
 {
-    return match ($code) {
+    return match ($code)
+    {
         0 => 'Clear sky',
         1 => 'Mainly clear',
         2 => 'Partly cloudy',
@@ -164,7 +193,8 @@ function weather_text(?int $code): string
 /** A rounded number with its unit, or a dash when the service had no value. */
 function weather_number(int|float|null $value, string $unit, int $decimals = 0): string
 {
-    if ($value === null) {
+    if ($value === null)
+    {
         return '–';
     }
     $text = number_format($value, $decimals);
@@ -175,13 +205,15 @@ function weather_number(int|float|null $value, string $unit, int $decimals = 0):
 function weather_age(int $fetchedAt): string
 {
     $minutes = max(1, intdiv(time() - $fetchedAt, 60));
-    if ($minutes < 60) {
+    if ($minutes < 60)
+    {
         return $minutes === 1 ? '1 minute ago' : "$minutes minutes ago";
     }
     $hours = intdiv($minutes, 60);
     return $hours === 1 ? '1 hour ago' : "$hours hours ago";
 }
 
+/** The link to Open-Meteo that its licence asks for. */
 function weather_credit(): string
 {
     return '<a class="small text-secondary" href="https://open-meteo.com/">Weather data by Open-Meteo.com</a>';

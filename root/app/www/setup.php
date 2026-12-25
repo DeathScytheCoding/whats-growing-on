@@ -1,7 +1,13 @@
 <?php
+
+declare(strict_types=1);
+
+// First-time setup: asks for the location and units once.
+
 require_once __DIR__ . '/../lib/preferences_form.php';
 
-if (preferences() !== null) {
+if (preferences() !== null)
+{
     header('Location: settings.php');
     exit;
 }

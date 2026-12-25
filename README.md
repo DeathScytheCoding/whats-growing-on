@@ -1,2 +1,85 @@
-# whats-growing-on
- An open-source gardening planner and task scheduler
+# What's Growing On?
+
+An open-source gardening planner and task scheduler
+
+## Features
+
+- **Plants and areas:** keep track of what you grow and where it is planted.
+- **Tasks:** plan watering, fertilizing and other jobs. Completing one updates the plant's last watered or fertilized date.
+- **Plant log:** record each plant's size, pictures and notes over time.
+- **Homepage:** see your plants, the tasks due this week and today's weather in one place.
+- **Weather:** a 7-day forecast for your garden from [Open-Meteo](https://open-meteo.com/), with no account needed.
+- **Your units:** inches and °F, or centimetres and °C.
+
+The calendar page is still a mock-up. Repeating tasks and phone notifications are among the ideas in the
+[backlog](docs/scrum/BACKLOG.md).
+
+## Requirements
+
+- [Docker](https://docs.docker.com/get-started/get-docker/)
+- An internet connection in the browser, which loads Bootstrap from a CDN, and in the container for the weather
+
+## Installation
+
+```
+git clone https://github.com/DeathScytheCoding/whats-growing-on.git
+cd whats-growing-on
+docker build -t whats-growing-on .
+docker run -d --name whats-growing-on -p 8080:80 -v whats-growing-on-data:/app/data whats-growing-on
+```
+
+To update, get the new code, build the image again, and replace the container. Your data stays in the volume.
+
+```
+git pull
+docker build -t whats-growing-on .
+docker rm -f whats-growing-on
+docker run -d --name whats-growing-on -p 8080:80 -v whats-growing-on-data:/app/data whats-growing-on
+```
+
+## Usage
+
+Open http://localhost:8080. The first visit asks for your location and units. After that:
+
+1. Add your areas and plants on the **Plants** page.
+2. Add tasks, and complete them there as you go.
+3. Open a plant to add its size, a picture or a note to its log.
+
+The app has no sign-in, so anyone who can open it can change it. Run it on a network you trust, and do not expose it to the internet.
+
+## Configuration
+
+Location and units are on the app's settings page. The container takes these options:
+
+| Option | What it does |
+| --- | --- |
+| `-p 8080:80` | The port to open in the browser. Change the first number to use another one |
+| `-v whats-growing-on-data:/app/data` | Where the database and pictures are kept. Without it they are lost when the container is removed |
+| `-e TZ=America/New_York` | Your time zone, so that "today" and overdue tasks are right. The default is UTC |
+| `-e PUID=1000 -e PGID=1000` | The user and group that own the files, for when `/app/data` is a folder on your computer |
+
+## Development
+
+The foundation of this app was written entirely by hand. On December 24, 2026, the project started using agentic coding to
+speed up development, so AI has added to that foundation but did not create it.
+
+This project follows [dev-standards](https://github.com/DeathScytheCoding/dev-standards).
+See `AGENTS.md` for how work is planned, written and released here.
+
+Install the development tools with `composer install && npm install`. They need PHP 8.3 or newer, Composer, and Node.js 22.13 or newer.
+
+| Task | Command |
+| --- | --- |
+| Run tests | `vendor/bin/phpunit tests` |
+| Format | `vendor/bin/php-cs-fixer fix && npm run format` |
+| Lint | `vendor/bin/php-cs-fixer fix --dry-run --diff && vendor/bin/phpstan analyse && npm run lint` |
+
+The commands for the startup scripts are in `AGENTS.md`.
+
+## Changelog
+
+See [CHANGELOG.md](CHANGELOG.md).
+
+## License
+
+[MIT](LICENSE)

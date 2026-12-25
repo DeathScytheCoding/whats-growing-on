@@ -1,3 +1,9 @@
+<?php
+
+declare(strict_types=1);
+
+// The calendar page: still a mock-up with sample tasks (B-015).
+?>
 <!doctype html>
 <html lang="en">
   <head>
@@ -15,7 +21,8 @@
     <link rel="stylesheet" href="css/calendar.css" />
   </head>
   <body>
-    <?php require_once __DIR__ . '/../lib/nav.php'; render_nav('calendar.php'); ?>
+    <?php require_once __DIR__ . '/../lib/nav.php';
+render_nav('calendar.php'); ?>
     <div class="calendar-container">
       <h1>May 2025</h1>
       <div class="calendar">

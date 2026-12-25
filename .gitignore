@@ -1,0 +1,26 @@
+# Dependencies
+/vendor/
+/node_modules/
+
+# Formatter and test caches
+.php-cs-fixer.cache
+.phpunit.cache/
+.phpunit.result.cache
+.eslintcache
+
+# Secrets and local settings
+.env
+.env.*
+!.env.example
+
+# Local app data
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
+
+# Editors and operating systems
+.vs/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

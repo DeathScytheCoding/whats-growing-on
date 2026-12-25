@@ -1,0 +1,6 @@
+# Static analysis settings.
+parameters:
+    level: 6
+    paths:
+        - root/app
+        - tests

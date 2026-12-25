@@ -1,4 +1,6 @@
 #!/usr/bin/with-contenv bash
+# Prepares the app's folders, and repairs nginx settings left by older versions.
+# shellcheck shell=bash
 set -e
 
 mkdir -p /app/uploads /app/data /app/config
@@ -7,5 +9,5 @@ chown -R abc:abc /app/uploads /app/data /app/config /app/www
 # A /config volume from an older version still points at the retired PHP socket.
 site_conf=/config/nginx/site-confs/default.conf
 if [ -f "$site_conf" ]; then
-  sed -i 's#unix:/run/php-fpm.sock#127.0.0.1:9000#' "$site_conf"
+    sed -i 's#unix:/run/php-fpm.sock#127.0.0.1:9000#' "$site_conf"
 fi
