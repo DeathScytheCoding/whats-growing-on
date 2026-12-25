@@ -24,7 +24,7 @@ function days_between(string $from, string $to): int
  *
  * @param array<string, mixed> $task a row of the tasks table
  * @param string $start the date the schedule counts from
- * @param array{day: int, done_on: string}|null $last the last time it was done: the day it was due, and the date it was done
+ * @param array{day: int, done_on: string}|null $last the day it was last due, and the date it was done
  */
 function next_due_day(array $task, string $start, ?array $last): int
 {

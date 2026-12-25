@@ -112,7 +112,8 @@ function posted_schedule(?int $plantId): array
     ];
     if ($schedule === 'interval' || posted('start_at') === 'date')
     {
-        $values['starts_on'] = posted_date('starts_on') ?? throw new FormError('Please enter the date the task starts.');
+        $values['starts_on'] = posted_date('starts_on')
+            ?? throw new FormError('Please enter the date the task starts.');
     }
     return ($schedule === 'offsets' ? posted_offsets($plantId) : []) + $values + NO_SCHEDULE;
 }
@@ -181,7 +182,7 @@ function task_form_values(array $task): array
 /**
  * Add a task, or change the one with this id. Returns its id.
  *
- * @param array<string, int|string|null> $values column names and their new values, including those from posted_schedule()
+ * @param array<string, int|string|null> $values the columns to save, including those from posted_schedule()
  * @throws FormError when the task is completed, no longer exists or belongs to its plant's seeding dates
  */
 function save_task(int $id, array $values): int
@@ -351,8 +352,8 @@ function refresh_tasks(): void
 /**
  * Mark a task as completed, update its plant's care date, and add the next one if it repeats.
  *
- * @param string|null $plantedOn for a plant's seeding task, the date it was planted; today when null. With a date, the task
- *                               can also be completed before its range opens
+ * @param string|null $plantedOn for a plant's seeding task, the date it was planted; today when null. With a date, the
+ *                               task can also be completed before its range opens
  */
 function complete_task(int $id, ?string $plantedOn = null): void
 {

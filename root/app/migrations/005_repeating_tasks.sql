@@ -13,7 +13,7 @@ ALTER TABLE tasks ADD COLUMN interval_from TEXT NOT NULL DEFAULT 'done';
 -- NULL uses the plant's own duration.
 ALTER TABLE tasks ADD COLUMN duration_days INTEGER;
 ALTER TABLE tasks ADD COLUMN end_offset_days INTEGER NOT NULL DEFAULT 0;
--- Worked out from the columns above: the planting this row belongs to, its due date in days since then, and the last day.
+-- Worked out from the rest: the planting this row belongs to, its due date in days since then, and its last day.
 ALTER TABLE tasks ADD COLUMN planting_id INTEGER REFERENCES plantings(id) ON DELETE SET NULL;
 ALTER TABLE tasks ADD COLUMN due_day INTEGER;
 ALTER TABLE tasks ADD COLUMN ends_on TEXT;

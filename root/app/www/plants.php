@@ -215,7 +215,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST')
     catch (FormError | PictureError $error)
     {
         http_response_code(422);
-        $form = is_string($action) && preg_match('/^save_(area|plant|planting|task|entry)$/', $action, $match) ? $match[1] : null;
+        $isSave = is_string($action) && preg_match('/^save_(area|plant|planting|task|entry)$/', $action, $match);
+        $form = $isSave ? $match[1] : null;
         if ($form)
         {
             $message = $error->getMessage();
@@ -288,7 +289,8 @@ elseif ($areaId !== null)
     $where = 'p.location_id = ?';
     $args = [$areaId];
 }
-$from = 'SELECT t.*, p.name AS plant_name, ' . CAN_REOPEN . " AS can_reopen FROM tasks t LEFT JOIN plants p ON p.id = t.plant_id WHERE $where";
+$from = 'SELECT t.*, p.name AS plant_name, ' . CAN_REOPEN . " AS can_reopen
+           FROM tasks t LEFT JOIN plants p ON p.id = t.plant_id WHERE $where";
 $query = db()->prepare("$from AND t.status = 'pending' ORDER BY t.due_date IS NULL, t.due_date, t.id");
 $query->execute($args);
 $openTasks = $query->fetchAll();

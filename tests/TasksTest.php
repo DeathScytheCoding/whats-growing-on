@@ -139,7 +139,8 @@ final class TasksTest extends DatabaseTestCase
     {
         $today = date('Y-m-d');
         $this->addTask(
-            ['start_at' => 'date', 'starts_on' => $today, 'duration_type' => 'days', 'duration' => '30'] + self::FERTILIZE,
+            ['start_at' => 'date', 'starts_on' => $today, 'duration_type' => 'days', 'duration' => '30']
+                + self::FERTILIZE,
             0
         );
 

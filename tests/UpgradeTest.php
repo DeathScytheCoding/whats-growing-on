@@ -23,7 +23,10 @@ final class UpgradeTest extends TestCase
             db()->exec((string) file_get_contents($file));
         }
         db()->exec("INSERT INTO plants (id, name, acquired_date) VALUES (1, 'Tomato', '2026-05-01')");
-        db()->exec("INSERT INTO tasks (id, title, task_type, plant_id, due_date) VALUES (1, 'Water', 'water', 1, '2026-05-02')");
+        db()->exec(
+            "INSERT INTO tasks (id, title, task_type, plant_id, due_date)
+             VALUES (1, 'Water', 'water', 1, '2026-05-02')"
+        );
         db()->exec(
             "INSERT INTO tasks (id, title, plant_id, status, completed_at)
              VALUES (2, 'Repot', 1, 'completed', '2026-05-01 12:00:00')"

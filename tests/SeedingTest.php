@@ -51,7 +51,10 @@ final class SeedingTest extends DatabaseTestCase
         $this->setRange(-5, 30);
         $task = $this->open();
 
-        self::assertSame(['Plant Spinach', 'pending', self::day(30)], [$task['title'], $task['status'], $task['due_date']]);
+        self::assertSame(
+            ['Plant Spinach', 'pending', self::day(30)],
+            [$task['title'], $task['status'], $task['due_date']]
+        );
         self::assertSame(['Plant Spinach'], array_column(home_week_tasks()[0], 'title'));
     }
 
@@ -93,7 +96,8 @@ final class SeedingTest extends DatabaseTestCase
         save_planting(0, 1, self::day(-1), $this->open()['id']);
 
         self::assertSame([self::day(-1), self::day(-369)], array_column(plantings(1), 'planted_on'));
-        self::assertSame(['pending', self::day(13)], [$this->fertilizing()['status'], $this->fertilizing()['due_date']]);
+        self::assertSame('pending', $this->fertilizing()['status']);
+        self::assertSame(self::day(13), $this->fertilizing()['due_date']);
     }
 
     /** Not planted by the last day, the task stays and is overdue, until the range opens again a year later. */
