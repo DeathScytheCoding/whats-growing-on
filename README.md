@@ -6,6 +6,7 @@ An open-source gardening planner and task scheduler
 
 - **Plants and areas:** keep track of what you grow and where it is planted.
 - **Tasks:** plan watering, fertilizing and other jobs. Completing one updates the plant's last watered or fertilized date.
+- **Growing times:** save how long a plant takes to harvest, when to seed it, and every date you planted it.
 - **Plant log:** record each plant's size, pictures and notes over time.
 - **Homepage:** see your plants, the tasks due this week and today's weather in one place.
 - **Weather:** a 7-day forecast for your garden from [Open-Meteo](https://open-meteo.com/), with no account needed.

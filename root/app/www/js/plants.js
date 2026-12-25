@@ -13,13 +13,18 @@ document.querySelectorAll("[data-form]").forEach((button) =>
         for (const [key, value] of Object.entries(values))
         {
             const field = form.elements[key];
-            if (field && key !== "csrf" && key !== "action")
+            if (field?.type === "checkbox")
+            {
+                field.checked = Number(value) === 1;
+            }
+            else if (field && key !== "csrf" && key !== "action")
             {
                 field.value = value ?? "";
             }
         }
 
-        modal.querySelector(".modal-title").textContent = `${Number(values.id) ? "Edit" : "Add"} ${name}`;
+        const title = modal.querySelector(".modal-title");
+        title.textContent = title.dataset.title || `${Number(values.id) ? "Edit" : "Add"} ${name}`;
         const alert = modal.querySelector(".alert");
         alert.textContent = button.dataset.error ?? "";
         alert.hidden = !button.dataset.error;

@@ -6,8 +6,10 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/../lib/db.php';
 require_once __DIR__ . '/../lib/csrf.php';
+require_once __DIR__ . '/../lib/forms.php';
 require_once __DIR__ . '/../lib/nav.php';
 require_once __DIR__ . '/../lib/pictures.php';
+require_once __DIR__ . '/../lib/plantings.php';
 require_once __DIR__ . '/../lib/size.php';
 
 const LIGHT_LEVELS = ['Full sun', 'Part sun', 'Part shade', 'Full shade'];
@@ -15,95 +17,6 @@ const TASK_TYPES = ['general' => 'General', 'water' => 'Water', 'fertilize' => '
 // Completing one of these task types also updates this column on its plant.
 const CARE_COLUMNS = ['water' => 'last_watered_at', 'fertilize' => 'last_fertilized_at'];
 const COMPLETED_TASK_MESSAGE = 'This task is completed. Reopen it to make changes.';
-
-/** A problem with what was typed, shown to the user inside the form. */
-class FormError extends Exception
-{
-}
-
-/** A trimmed text field from the submitted form, or null when left blank. */
-function posted(string $key, int $maxLength = 200): ?string
-{
-    $value = $_POST[$key] ?? '';
-    $value = is_string($value) ? trim($value) : '';
-    if (iconv_strlen($value, 'UTF-8') === false)
-    {
-        throw new FormError('That text contains characters that can\'t be saved.');
-    }
-    if (iconv_strlen($value, 'UTF-8') > $maxLength)
-    {
-        throw new FormError("Please keep each field under $maxLength characters.");
-    }
-    return $value === '' ? null : $value;
-}
-
-/** A date field from the submitted form as YYYY-MM-DD, or null when left blank. */
-function posted_date(string $key): ?string
-{
-    $value = posted($key);
-    if ($value === null)
-    {
-        return null;
-    }
-    $date = DateTime::createFromFormat('!Y-m-d', $value);
-    if (!$date || $date->format('Y-m-d') !== $value)
-    {
-        throw new FormError('Please enter a real date.');
-    }
-    return $value;
-}
-
-/**
- * One row of a table, or null when it does not exist.
- *
- * @return array<string, mixed>|null
- */
-function find_row(string $table, int $id): ?array
-{
-    // $table is always one of this file's own literals, never user input.
-    $query = db()->prepare("SELECT * FROM $table WHERE id = ?");
-    $query->execute([$id]);
-    return $query->fetch() ?: null;
-}
-
-/** An optional link to another row, such as a plant's area. */
-function posted_reference(string $key, string $table): ?int
-{
-    $id = (int) posted($key);
-    if ($id === 0)
-    {
-        return null;
-    }
-    if (!find_row($table, $id))
-    {
-        throw new FormError('That choice no longer exists. Please pick another.');
-    }
-    return $id;
-}
-
-/**
- * Insert a row, or update it when $id is set. Returns the row's id.
- *
- * @param array<string, float|int|string|null> $values column names and their new values
- */
-function save_row(string $table, int $id, array $values): int
-{
-    $columns = array_keys($values);
-    if ($id === 0)
-    {
-        $sql = "INSERT INTO $table (" . implode(', ', $columns) . ') VALUES ('
-            . implode(', ', array_fill(0, count($columns), '?')) . ')';
-        db()->prepare($sql)->execute(array_values($values));
-        return (int) db()->lastInsertId();
-    }
-    if (!find_row($table, $id))
-    {
-        throw new FormError('This no longer exists, so it can\'t be changed.');
-    }
-    $sql = "UPDATE $table SET " . implode(' = ?, ', $columns) . ' = ? WHERE id = ?';
-    db()->prepare($sql)->execute([...array_values($values), $id]);
-    return $id;
-}
 
 /** A size from the form, in centimetres. $saved is the size already stored, if any. */
 function posted_size(string $key, int|float|null $saved): ?float
@@ -152,11 +65,7 @@ function save_entry(int $id, ?int $plantId): void
         'spread' => posted_size('spread', $entry['spread'] ?? null),
         'notes' => posted('notes', 5000),
     ];
-    // One day of slack, because the browser can be in a later time zone than the container.
-    if ($values['measured_at'] > date('Y-m-d', strtotime('+1 day')))
-    {
-        throw new FormError('Please enter a date that isn\'t in the future.');
-    }
+    refuse_future_date($values['measured_at']);
 
     $picture = save_uploaded_picture('picture');
     $values['image_path'] = $picture ?? $entry['image_path'] ?? null;
@@ -239,12 +148,6 @@ function page_url(array $params = []): string
     return 'plants.php' . ($params ? '?' . http_build_query($params) : '');
 }
 
-/** A stored date in words, or an empty string when there is none. */
-function show_date(?string $date): string
-{
-    return $date ? date('M j, Y', strtotime($date)) : '';
-}
-
 /** Timestamps are stored in UTC; show them in the container's time zone. */
 function show_timestamp(?string $utc): string
 {
@@ -301,7 +204,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST')
                     'acquired_date' => posted_date('acquired_date'),
                     'location_id' => posted_reference('location_id', 'locations'),
                     'notes' => posted('notes', 5000),
-                ]);
+                ] + posted_growing_times());
+                break;
+            case 'save_planting':
+                save_planting($id, (int) posted('plant_id'), posted_date('planted_on'));
                 break;
             case 'save_task':
                 // Editing a completed task could leave the wrong plant marked as watered or fertilized.
@@ -339,7 +245,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST')
     catch (FormError | PictureError $error)
     {
         http_response_code(422);
-        $form = is_string($action) && preg_match('/^save_(area|plant|task|entry)$/', $action, $match) ? $match[1] : null;
+        $form = is_string($action) && preg_match('/^save_(area|plant|planting|task|entry)$/', $action, $match) ? $match[1] : null;
         if ($form)
         {
             $message = $error->getMessage();
@@ -448,6 +354,7 @@ elseif (!$openForm && is_string($_GET['taskId'] ?? null) && ctype_digit($_GET['t
 }
 
 $today = date('Y-m-d');
+$plantings = $plant ? plantings($plant['id']) : [];
 $newPlant = $area ? ['location_id' => $area['id']] : [];
 $newTask = $plant ? ['plant_id' => $plant['id']] : [];
 ?>
@@ -500,6 +407,9 @@ $newTask = $plant ? ['plant_id' => $plant['id']] : [];
           <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
             <h1 class="h2 mb-0 me-auto text-break"><?= h($heading) ?></h1>
 <?php if ($plant): ?>
+<?php if (!$plantings): ?>
+            <button <?= opens_form('planting', planting_form_values($plant['id'])) ?> class="btn btn-success">Mark as planted</button>
+<?php endif; ?>
             <button <?= opens_form('plant', $plant) ?> class="btn btn-outline-secondary">Edit plant</button>
 <?php elseif ($area): ?>
             <button <?= opens_form('area', $area) ?> class="btn btn-outline-secondary">Edit area</button>
@@ -518,6 +428,23 @@ $newTask = $plant ? ['plant_id' => $plant['id']] : [];
             <dt class="col-sm-3"><?= h($label) ?></dt>
             <dd class="col-sm-9"><?= h($value) ?></dd>
 <?php endif; endforeach; ?>
+<?php foreach (['Time to harvest' => show_duration($plant['duration_days']), 'When to seed' => show_seed_range($plant)] as $label => $value): if ($value !== ''): ?>
+            <dt class="col-sm-3"><?= h($label) ?></dt>
+            <dd class="col-sm-9"><?= h($value) ?></dd>
+<?php endif; endforeach; ?>
+<?php if ($plantings): ?>
+            <dt class="col-sm-3">Planted</dt>
+            <dd class="col-sm-9">
+<?php foreach ($plantings as $planting): ?>
+              <div>
+                <?= h(show_date($planting['planted_on'])) ?>
+
+                <button <?= opens_form('planting', $planting) ?> class="btn btn-link btn-sm p-0 align-baseline">Change<span class="visually-hidden"> planted date <?= h(show_date($planting['planted_on'])) ?></span></button>
+              </div>
+<?php endforeach; ?>
+              <button <?= opens_form('planting', planting_form_values($plant['id'])) ?> class="btn btn-link btn-sm p-0">Planted again</button>
+            </dd>
+<?php endif; ?>
 <?php foreach (['Height' => 'height', 'Width' => 'spread'] as $label => $column): $sizes = array_filter(array_column($entries, $column), fn ($size) => $size !== null);
     if ($sizes): ?>
             <dt class="col-sm-3"><?= $label ?></dt>
@@ -661,15 +588,16 @@ $newTask = $plant ? ['plant_id' => $plant['id']] : [];
  * The opening markup shared by the forms. Close it with form_end().
  *
  * @param array<string, int> $view the view to come back to after saving
+ * @param string $title the heading, when "Add" or "Edit" and the form's name do not fit
  */
-    function form_start(string $form, string $csrf, array $view): void
+    function form_start(string $form, string $csrf, array $view, string $title = ''): void
     {
         ?>
     <div class="modal fade" id="<?= $form ?>-modal" tabindex="-1" aria-labelledby="<?= $form ?>-title" aria-hidden="true">
       <div class="modal-dialog">
         <form class="modal-content" method="post" enctype="multipart/form-data" action="<?= h(page_url($view)) ?>">
           <div class="modal-header">
-            <h2 class="modal-title h5" id="<?= $form ?>-title"></h2>
+            <h2 class="modal-title h5" id="<?= $form ?>-title" data-title="<?= h($title) ?>"></h2>
             <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
           </div>
           <div class="modal-body">
@@ -741,9 +669,41 @@ function form_end(): void
               <label class="form-label" for="plant-acquired">Date acquired</label>
               <input class="form-control" id="plant-acquired" name="acquired_date" type="date">
             </div>
+            <div class="mb-3">
+              <label class="form-label" for="plant-duration">Days from seed to harvest</label>
+              <input class="form-control" id="plant-duration" name="duration_days" type="number" min="1" max="<?= MAX_DAYS ?>" inputmode="numeric" aria-describedby="plant-duration-help">
+              <div class="form-text" id="plant-duration-help">Such as 90. Leave it blank for plants without a harvest.</div>
+            </div>
+            <fieldset class="mb-3">
+              <legend class="fs-6">When to seed</legend>
+              <div class="row">
+                <div class="col">
+                  <label class="form-label" for="plant-seed-from">First day</label>
+                  <input class="form-control" id="plant-seed-from" name="seed_from" type="date">
+                </div>
+                <div class="col">
+                  <label class="form-label" for="plant-seed-until">Last day</label>
+                  <input class="form-control" id="plant-seed-until" name="seed_until" type="date" aria-describedby="plant-seed-help">
+                </div>
+              </div>
+              <div class="form-text" id="plant-seed-help">Leave the last day blank for a single date.</div>
+              <div class="form-check mt-2">
+                <input class="form-check-input" id="plant-seed-yearly" name="seed_yearly" type="checkbox" value="1">
+                <label class="form-check-label" for="plant-seed-yearly">Every year</label>
+              </div>
+            </fieldset>
             <div>
               <label class="form-label" for="plant-notes">Notes</label>
               <textarea class="form-control" id="plant-notes" name="notes" rows="3" maxlength="5000"></textarea>
+            </div>
+<?php form_end(); ?>
+
+<?php form_start('planting', $csrf, $view, 'When was it planted?'); ?>
+            <input type="hidden" name="plant_id">
+            <div>
+              <label class="form-label" for="planting-date">Date planted</label>
+              <input class="form-control" id="planting-date" name="planted_on" type="date" aria-describedby="planting-help">
+              <div class="form-text" id="planting-help">To remove a date that was saved by mistake, clear it and save.</div>
             </div>
 <?php form_end(); ?>
 
