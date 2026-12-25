@@ -17,7 +17,10 @@ final class MigrationsTest extends DatabaseTestCase
             ->fetchAll(PDO::FETCH_COLUMN);
 
         self::assertEqualsCanonicalizing(
-            ['locations', 'plants', 'tasks', 'task_occurrences', 'plant_checkins', 'preferences', 'weather_cache'],
+            [
+                'locations', 'plants', 'plantings', 'tasks', 'task_occurrences', 'plant_checkins', 'preferences',
+                'weather_cache',
+            ],
             $tables
         );
     }

@@ -1,3 +1,61 @@
+// Show only the fields that the chosen schedule uses. A hidden field is also disabled, so it is not sent or checked.
+const taskForm = document.querySelector("#task-modal form");
+const showScheduleFields = () =>
+{
+    const { schedule, start_at: startAt, duration_type: durationType } = taskForm.elements;
+    const chosen = [schedule.value, `${schedule.value}-${startAt.value}`, `${schedule.value}-${durationType.value}`];
+    taskForm.querySelectorAll("[data-shown-for]").forEach((group) =>
+    {
+        group.hidden = !group.dataset.shownFor.split(" ").some((choice) => chosen.includes(choice));
+        group.querySelectorAll("input, select").forEach((field) =>
+        {
+            field.disabled = group.hidden;
+        });
+    });
+};
+
+// Fill a form's fields by name. Checkboxes are ticked for 1.
+const fillFields = (form, values) =>
+{
+    for (const [key, value] of Object.entries(values))
+    {
+        const field = form.elements[key];
+        if (field?.type === "checkbox")
+        {
+            field.checked = Number(value) === 1;
+        }
+        else if (field && key !== "csrf" && key !== "action")
+        {
+            field.value = value ?? "";
+        }
+    }
+};
+
+// A new task starts with its category's schedule, until the person changes the schedule themselves.
+let hasOwnSchedule = false;
+const useCategorySetup = () =>
+{
+    taskForm.querySelectorAll("[data-shown-for] input, [data-shown-for] select").forEach((field) =>
+    {
+        const firstOption = field.querySelector("option");
+        field.value = firstOption ? firstOption.value : field.defaultValue;
+    });
+    fillFields(taskForm, JSON.parse(taskForm.elements.task_type.selectedOptions[0].dataset.setup));
+};
+taskForm.addEventListener("change", (event) =>
+{
+    if (event.target.name === "schedule" || event.target.closest("[data-shown-for]"))
+    {
+        hasOwnSchedule = true;
+    }
+    else if (event.target.name === "task_type" && !hasOwnSchedule)
+    {
+        useCategorySetup();
+    }
+    showScheduleFields();
+});
+showScheduleFields();
+
 // Any button with data-form opens that form, filled from its data-values.
 document.querySelectorAll("[data-form]").forEach((button) =>
 {
@@ -10,16 +68,12 @@ document.querySelectorAll("[data-form]").forEach((button) =>
 
         form.reset();
         form.elements.id.value = "";
-        for (const [key, value] of Object.entries(values))
-        {
-            const field = form.elements[key];
-            if (field && key !== "csrf" && key !== "action")
-            {
-                field.value = value ?? "";
-            }
-        }
+        fillFields(form, values);
+        hasOwnSchedule = "schedule" in values;
+        showScheduleFields();
 
-        modal.querySelector(".modal-title").textContent = `${Number(values.id) ? "Edit" : "Add"} ${name}`;
+        const title = modal.querySelector(".modal-title");
+        title.textContent = title.dataset.title || `${Number(values.id) ? "Edit" : "Add"} ${name}`;
         const alert = modal.querySelector(".alert");
         alert.textContent = button.dataset.error ?? "";
         alert.hidden = !button.dataset.error;

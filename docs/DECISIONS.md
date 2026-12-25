@@ -29,8 +29,15 @@
 | D-009 | 2026-12-24 | ntfy works with the user's own server and with ntfy.sh | Scythe runs their own server; other people may not | User | Accepted | F-15, B-012 |
 | D-010 | 2026-12-24 | ntfy sends one daily list, not one message for each task | Fewer interruptions | User | Accepted | F-15, AC-12, B-013 |
 | D-011 | 2026-12-24 | Sizes are stored in centimetres and shown in the preferred units | Changing the units setting never changes a stored size | Agent | Accepted | F-5 |
-| D-012 | 2026-12-24 | Initial specification, written from the code and `ideas.md` | The project had no spec | Agent | Proposed | `docs/SPEC.md` |
+| D-012 | 2026-12-24 | Initial specification, written from the code and `ideas.md` | The project had no spec | Agent | Accepted | `docs/SPEC.md` |
 | D-013 | 2026-12-24 | The README says that the foundation was written by hand, and that agentic coding has been used to add to it since December 24, 2026 | Sets this app apart from Scythe's fully AI-coded apps. It describes the project's history and is not a credit line, so the no-attribution rule still holds | User | Accepted | `README.md`, B-006 |
+| D-014 | 2026-12-24 | How repeating tasks, yearly seeding and categories behave in detail: the recommendations S02-Q1 to S02-Q5 in the sprint 02 plan | `ideas.md` left these as suggestions, and they change what the user sees. The spec is updated once they are approved | Agent | Accepted | F-11 to F-14, B-008 to B-011 |
+| D-015 | 2026-12-24 | Sprint 02 plan approved; S02-Q1 to S02-Q6 as recommended | This accepts D-012 and D-014, and makes B-012 to B-015 and B-020 to B-024 ready for later sprints | User | Accepted | Sprint 02, `docs/SPEC.md`, `docs/scrum/` |
+| D-016 | 2026-12-24 | A repeating task added to a plant that is already growing starts at its next date. Dates from before the task was set up are not due | Otherwise adding tasks to an existing garden would fill the to-do list with overdue ones | Agent | Accepted | F-12, B-009 |
+| D-017 | 2026-12-24 | Only the last time a repeating task was done can be reopened, and only until its plant is planted again | Reopening an older one would leave two open tasks | Agent | Accepted | F-4, F-12, B-009 |
+| D-018 | 2026-12-24 | The homepage's to-do list also shows tasks whose date range is open, even when it closes later than this week | Otherwise a seeding task would stay hidden there until its last week | Agent | Accepted | F-7, F-13, B-010 |
+| D-019 | 2026-12-24 | Marking a plant as planted up to 60 days before its seeding range opens counts for that range | Planting a little early should not be asked for again; an older date belongs to an earlier season | Agent | Accepted | F-13, B-010 |
+| D-020 | 2026-12-24 | New fertilizing tasks start with 2 weeks after planting, every 4 weeks, until 1 week before harvest, and new watering tasks with every 7 days from today | The first is Scythe's own example; both are only a starting point in the form | Agent | Accepted | F-14, B-011 |
 
 ## Decision records
 

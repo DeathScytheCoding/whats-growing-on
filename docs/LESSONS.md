@@ -14,6 +14,11 @@ Things in this codebase that look wrong or harmless but break something if chang
   There is no `002`; the next file is `004`.
 - Deleting a plant's row also deletes its log rows, but not its picture files in `/app/data/pictures`. Whatever deletes plants must
   call `delete_picture()` for each one.
+- A repeating task is one open row in `tasks` plus a completed row for each time it was done, all with the same `series_id`. There
+  must never be two open rows in a series. `complete_task()` and `reopen_task()` take care of that, so never change `status` directly.
+- `due_date`, `ends_on` and `status` of repeating tasks are worked out by `reschedule()`. Code that changes a planted date or a plant's
+  duration must call `reschedule_plant()` afterwards, and code that changes seeding dates must call `update_seeding_task()` first.
+- Nothing runs in the background. A page that reads tasks must call `refresh_tasks()` first, or it shows yesterday's to-do list.
 
 ## Pitfalls and workarounds
 
@@ -31,6 +36,11 @@ Problems that come up again, and the way around them.
   `#[RunTestsInSeparateProcesses]`, or they see the last test's data.
 - Two of these containers with `--network host` fight over PHP's port 9000, and one silently answers for the other. Run one at a time.
 - Open-Meteo answers 429 when asked too often, for example by repeated container checks. Wait a few seconds and run the check again.
+
+- A script that checks the container must use the same time zone as the container (`TZ`), or "today" differs near midnight.
+- Cloud agent sessions cannot reach jsDelivr. For browser checks, run `npm pack bootstrap@5.3.6` outside the project and serve its files
+  for those addresses.
+- Save screenshots and other test output outside the project folder. `git add -A` once committed two of them.
 
 ## Dead ends (don't retry)
 

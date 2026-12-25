@@ -8,6 +8,8 @@ require_once __DIR__ . '/../lib/preferences.php';
 require_setup();
 
 require_once __DIR__ . '/../lib/home.php';
+require_once __DIR__ . '/../lib/tasks.php';
+refresh_tasks();
 
 $plantTotal = home_count_plants();
 

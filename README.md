@@ -5,13 +5,18 @@ An open-source gardening planner and task scheduler
 ## Features
 
 - **Plants and areas:** keep track of what you grow and where it is planted.
-- **Tasks:** plan watering, fertilizing and other jobs. Completing one updates the plant's last watered or fertilized date.
+- **Tasks:** plan seeding, watering, fertilizing and other jobs. Each category starts with a schedule that suits it, and
+  completing a task updates its plant.
+- **Repeating tasks:** fertilize from 2 weeks after planting, every 4 weeks, until 1 week before harvest, or repeat any task from a date.
+- **Yearly seeding:** give a plant a range such as March 15 to April 10, and a task to plant it appears every year. The day you
+  plant it starts that season's tasks.
+- **Growing times:** save how long a plant takes to harvest, when to seed it, and every date you planted it.
 - **Plant log:** record each plant's size, pictures and notes over time.
 - **Homepage:** see your plants, the tasks due this week and today's weather in one place.
 - **Weather:** a 7-day forecast for your garden from [Open-Meteo](https://open-meteo.com/), with no account needed.
 - **Your units:** inches and °F, or centimetres and °C.
 
-The calendar page is still a mock-up. Repeating tasks and phone notifications are among the ideas in the
+The calendar page is still a mock-up. Phone notifications are among the plans in the
 [backlog](docs/scrum/BACKLOG.md).
 
 ## Requirements

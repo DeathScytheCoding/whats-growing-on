@@ -1,17 +1,17 @@
 # Handoff
 
-_Last updated: 2026-12-24T22:55-05:00 · Tool: Claude Code · Branch: sprint/01-standards-migration_
+_Last updated: 2026-12-24T23:57-05:00 · Tool: Claude Code · Branch: sprint/02-repeating-tasks-and-seeding_
 
 Rewritten at the end of every working session, so the next session (in any tool) can carry on.
 History lives in the sprint file's checkpoints; this file only says where things stand now.
 
 ## Active task
 
-None. Sprint 01, the dev-standards migration, is finished and waiting to be merged.
+None. Sprint 02, repeating tasks and yearly seeding, is finished and waiting to be merged.
 
 ## Current state
 
-All seven items are done on `sprint/01-standards-migration`, and the review passed. The version is 0.2.0.
+All four items are done on `sprint/02-repeating-tasks-and-seeding`, and the review passed. The version is 0.3.0.
 
 ## In flight
 
@@ -23,12 +23,9 @@ Nothing.
 
 ## Next steps
 
-1. Once the pull request is merged, tag the merge commit on `main` as `v0.2.0`. If tags cannot be pushed, give the user the commands.
-2. Record the user's answer on the specification (D-012) and on backlog items B-008 to B-015.
-3. Turn the new entries in `docs/scrum/IDEAS.md` into backlog items, then plan sprint 02 from the approved items.
+1. Once the pull request is merged, tag the merge commit on `main` as `v0.3.0`. If tags cannot be pushed, give the user the commands.
+2. Plan sprint 03 from the Ready items on the board. B-012 and B-013 (ntfy) come first.
 
 ## Waiting on the user
 
-- Merging the sprint 01 pull request, with a merge commit
-- The 16 past version tags, `v0.0.2` to `v0.1.8` (D-002)
-- Approval of `docs/SPEC.md` and of backlog items B-008 to B-015
+- Merging the sprint 02 pull request, with a merge commit
