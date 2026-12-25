@@ -125,6 +125,7 @@ One row per working session. Keep entries short and factual.
 | Date | Done since last checkpoint | Next | Blockers / decisions needed | Goal confidence |
 | --- | --- | --- | --- | --- |
 | 2026-12-24 | Sprint planned | Waiting for approval | Plan approval | Not assessed |
+| 2026-12-24 | Plan pushed and shown to the user; no code written | Record the answers, then start B-008 | S02-Q1 to S02-Q6 | Not assessed |
 
 ## Review
 
