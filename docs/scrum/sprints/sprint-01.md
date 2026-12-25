@@ -43,7 +43,7 @@ Work in this order. Status is tracked on `KANBAN.md`; this table records what pr
 | --- | --- | --- | --- | --- | --- |
 | B-001 | Dev standards setup | chore | 3 | `chore/dev-standards-setup` | FIXED sections compared with the template: identical; hook rejected the bad message and accepted the good one |
 | B-002 | Project documents | docs | 5 | `docs/project-documents` | Six documents in the standard layout; each section of `ideas.md` copied into B-008 to B-019; no links to `ideas.md` left |
-| B-003 | Formatter and linter setup | build | 3 | `build/formatter-and-linter-setup` | |
+| B-003 | Formatter and linter setup | build | 3 | `build/formatter-and-linter-setup` | PHPStan level 6: no errors, no ignores, no baseline; ShellCheck clean; both audits found nothing; image built without the tools |
 | B-005 | Test setup | test | 3 | `test/test-setup` | |
 | B-004 | Code formatting | style | 3 | `style/code-formatting` | |
 | B-006 | README layout | docs | 1 | `docs/readme-layout` | |
