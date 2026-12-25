@@ -233,6 +233,52 @@ final class TasksTest extends DatabaseTestCase
         self::assertSame(['seed', 'plant', null], [$fields['start_at'], $fields['duration_type'], $fields['duration']]);
     }
 
+    /** Every category can use every schedule (AC-16). */
+    #[DataProvider('categoriesAndSchedules')]
+    public function testSavesAnyScheduleInAnyCategory(string $category, string $schedule): void
+    {
+        $today = date('Y-m-d');
+        $_POST = [
+            'schedule' => $schedule, 'due_date' => $today, 'starts_on' => $today, 'interval' => '7',
+            'range_from' => $today, 'range_until' => $today,
+        ];
+        save_planting(0, 1, $today);
+        save_task(0, ['title' => 'Task', 'task_type' => $category, 'plant_id' => 1] + posted_schedule(1));
+
+        self::assertSame(
+            [$category, $schedule, 'pending', $today],
+            [$this->open()['task_type'], $this->open()['schedule'], $this->open()['status'], $this->open()['due_date']]
+        );
+    }
+
+    /** @return iterable<string, array{string, string}> */
+    public static function categoriesAndSchedules(): iterable
+    {
+        foreach (array_keys(CATEGORIES) as $category)
+        {
+            foreach (array_keys(SCHEDULES) as $schedule)
+            {
+                yield "$category, $schedule" => [$category, $schedule];
+            }
+        }
+    }
+
+    /** What a category fills in can be saved as it is; only seeding still needs its dates. */
+    public function testCategorySetupsAreValid(): void
+    {
+        $schedules = [];
+        foreach (array_keys(CATEGORIES) as $category)
+        {
+            $_POST = array_map(strval(...), category_setup($category)) + ['range_from' => '2026-03-15'];
+            $schedules[$category] = posted_schedule(1)['schedule'];
+        }
+
+        self::assertSame(
+            ['general' => 'once', 'water' => 'interval', 'fertilize' => 'offsets', 'seed' => 'yearly'],
+            $schedules
+        );
+    }
+
     /**
      * Schedules that make no sense are refused.
      *

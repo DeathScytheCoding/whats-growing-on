@@ -187,7 +187,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST')
                 save_task($id, [
                     'title' => posted('title') ?? throw new FormError('Please give the task a title.'),
                     'description' => posted('description', 5000),
-                    'task_type' => isset(TASK_TYPES[$type]) ? $type : throw new FormError('Please pick a task type.'),
+                    'task_type' => isset(CATEGORIES[$type]) ? $type : throw new FormError('Please pick a category.'),
                     'plant_id' => $taskPlant,
                 ] + posted_schedule($taskPlant));
                 break;
@@ -757,13 +757,13 @@ function form_end(): void
               </select>
             </div>
             <div class="mb-3">
-              <label class="form-label" for="task-type">Type</label>
+              <label class="form-label" for="task-type">Category</label>
               <select class="form-select" id="task-type" name="task_type" aria-describedby="task-type-help">
-<?php foreach (TASK_TYPES as $value => $label): ?>
-                <option value="<?= h($value) ?>"><?= h($label) ?></option>
+<?php foreach (CATEGORIES as $value => $category): ?>
+                <option value="<?= h($value) ?>" data-setup="<?= h(json_encode(category_setup($value))) ?>"><?= h($category['label']) ?></option>
 <?php endforeach; ?>
               </select>
-              <div class="form-text" id="task-type-help">Completing a water or fertilize task updates the plant's last watered or fertilized date.</div>
+              <div class="form-text" id="task-type-help">Completing a watering, fertilizing or seeding task updates that date on its plant.</div>
             </div>
             <div class="mb-3">
               <label class="form-label" for="task-schedule">When</label>

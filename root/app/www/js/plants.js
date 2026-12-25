@@ -13,7 +13,47 @@ const showScheduleFields = () =>
         });
     });
 };
-taskForm.addEventListener("change", showScheduleFields);
+
+// Fill a form's fields by name. Checkboxes are ticked for 1.
+const fillFields = (form, values) =>
+{
+    for (const [key, value] of Object.entries(values))
+    {
+        const field = form.elements[key];
+        if (field?.type === "checkbox")
+        {
+            field.checked = Number(value) === 1;
+        }
+        else if (field && key !== "csrf" && key !== "action")
+        {
+            field.value = value ?? "";
+        }
+    }
+};
+
+// A new task starts with its category's schedule, until the person changes the schedule themselves.
+let hasOwnSchedule = false;
+const useCategorySetup = () =>
+{
+    taskForm.querySelectorAll("[data-shown-for] input, [data-shown-for] select").forEach((field) =>
+    {
+        const firstOption = field.querySelector("option");
+        field.value = firstOption ? firstOption.value : field.defaultValue;
+    });
+    fillFields(taskForm, JSON.parse(taskForm.elements.task_type.selectedOptions[0].dataset.setup));
+};
+taskForm.addEventListener("change", (event) =>
+{
+    if (event.target.name === "schedule" || event.target.closest("[data-shown-for]"))
+    {
+        hasOwnSchedule = true;
+    }
+    else if (event.target.name === "task_type" && !hasOwnSchedule)
+    {
+        useCategorySetup();
+    }
+    showScheduleFields();
+});
 showScheduleFields();
 
 // Any button with data-form opens that form, filled from its data-values.
@@ -28,19 +68,8 @@ document.querySelectorAll("[data-form]").forEach((button) =>
 
         form.reset();
         form.elements.id.value = "";
-        for (const [key, value] of Object.entries(values))
-        {
-            const field = form.elements[key];
-            if (field?.type === "checkbox")
-            {
-                field.checked = Number(value) === 1;
-            }
-            else if (field && key !== "csrf" && key !== "action")
-            {
-                field.value = value ?? "";
-            }
-        }
-
+        fillFields(form, values);
+        hasOwnSchedule = "schedule" in values;
         showScheduleFields();
 
         const title = modal.querySelector(".modal-title");

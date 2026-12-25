@@ -5,7 +5,8 @@ An open-source gardening planner and task scheduler
 ## Features
 
 - **Plants and areas:** keep track of what you grow and where it is planted.
-- **Tasks:** plan watering, fertilizing and other jobs. Completing one updates the plant's last watered or fertilized date.
+- **Tasks:** plan seeding, watering, fertilizing and other jobs. Each category starts with a schedule that suits it, and
+  completing a task updates its plant.
 - **Repeating tasks:** fertilize from 2 weeks after planting, every 4 weeks, until 1 week before harvest, or repeat any task from a date.
 - **Yearly seeding:** give a plant a range such as March 15 to April 10, and a task to plant it appears every year. The day you
   plant it starts that season's tasks.

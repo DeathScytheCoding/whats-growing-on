@@ -10,8 +10,17 @@ declare(strict_types=1);
 require_once __DIR__ . '/forms.php';
 require_once __DIR__ . '/schedule.php';
 
-const TASK_TYPES = ['general' => 'General', 'water' => 'Water', 'fertilize' => 'Fertilize', 'seed' => 'Seeding'];
-// Completing one of these task types also updates this column on its plant.
+// The categories a task can have, by task_type. 'setup' is what the form starts with, and all of it can be changed.
+const CATEGORIES = [
+    'general' => ['label' => 'General', 'setup' => ['schedule' => 'once']],
+    'water' => ['label' => 'Watering', 'setup' => ['schedule' => 'interval', 'interval' => 7]],
+    'fertilize' => ['label' => 'Fertilizing', 'setup' => [
+        'schedule' => 'offsets', 'start_offset' => 2, 'start_offset_unit' => 'weeks', 'interval' => 4,
+        'interval_unit' => 'weeks', 'end_offset' => 1, 'end_offset_unit' => 'weeks',
+    ]],
+    'seed' => ['label' => 'Seeding', 'setup' => ['schedule' => 'yearly']],
+];
+// Completing a task in one of these categories also updates this column on its plant.
 const CARE_COLUMNS = ['water' => 'last_watered_at', 'fertilize' => 'last_fertilized_at'];
 const SCHEDULES = [
     'once' => 'One time',
@@ -134,6 +143,17 @@ function posted_offsets(?int $plantId): array
         throw new FormError('This task would end before it starts. Please change its start, duration or end.');
     }
     return $values;
+}
+
+/**
+ * The task form's fields for a new task in a category.
+ *
+ * @return array<string, int|string>
+ */
+function category_setup(string $category): array
+{
+    $setup = CATEGORIES[$category]['setup'];
+    return $setup + ($setup['schedule'] === 'interval' ? ['starts_on' => date('Y-m-d')] : []);
 }
 
 /**
