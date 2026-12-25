@@ -1,0 +1,27 @@
+.areas .list-group-item,
+.plant-list .list-group-item
+{
+  border-left: thick solid #00DD00;
+}
+
+.areas .list-group-item.current
+{
+  background-color: #E6F9E6;
+  font-weight: 600;
+}
+
+@media (min-width: 768px) {
+  .areas
+  {
+    border-right: 1px solid #DEE2E6;
+    min-height: calc(100vh - 56px);
+  }
+}
+
+.log-picture
+{
+  width: 140px;
+  height: 140px;
+  object-fit: cover;
+  border-radius: 0.375rem;
+}
