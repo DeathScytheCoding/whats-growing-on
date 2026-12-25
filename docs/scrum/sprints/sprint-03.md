@@ -44,7 +44,7 @@ Work in this order. Status is tracked on `KANBAN.md`; this table records what pr
 | ID | Title | Type | Points | Branch | Evidence of done |
 | --- | --- | --- | --- | --- | --- |
 | B-012 | ntfy settings | feat | 3 | `feat/ntfy-settings` | 139 tests passed, with 32 new ones for the settings, the token and every kind of failure; test messages received by a real ntfy server that needs a token, sent from the built container |
-| B-013 | Daily ntfy list | feat | 5 | `feat/daily-ntfy-list` | filled in when the item reaches Verify |
+| B-013 | Daily ntfy list | feat | 5 | `feat/daily-ntfy-list` | 151 tests passed, with 12 new ones for what is listed, sending once, trying again and long lists; in the built container one list arrived at the chosen time after the ntfy server had been off, and not again after a restart |
 | B-014 | Plant, area and task deletion | feat | 5 | `feat/plant-area-and-task-deletion` | filled in when the item reaches Verify |
 
 ## Acceptance criteria
