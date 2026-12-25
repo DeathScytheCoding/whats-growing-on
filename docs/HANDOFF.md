@@ -19,7 +19,7 @@ Nothing.
 
 ## Tried and rejected
 
-- Pushing tags and opening clean pull requests from a cloud session. See K-001 and K-002.
+- Pushing tags from a cloud session. See K-001.
 
 ## Next steps
 
