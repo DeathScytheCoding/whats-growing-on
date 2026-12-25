@@ -51,6 +51,7 @@ Home gardeners who run the app themselves and open it in a browser on a computer
 | F-13 | A seeding date range repeats every year and opens a task to record when the user planted (D-008). It is overdue once the range closes, until it is marked planted or skipped for that year (D-014) | SHOULD |
 | F-14 | Tasks have categories, each starting with the schedule that suits it: seeding with a yearly range, fertilizing with offsets, watering with a date and interval, and general with one time. Any task can use another schedule (D-014) | SHOULD |
 | F-15 | The app sends one daily list through ntfy, to the user's own server or ntfy.sh, at a time the user picks (D-009, D-010). It holds overdue tasks, tasks due that day, and date ranges that open or close that day. Nothing is sent on a day without any, and a list that fails is tried again until midnight (D-021) | SHOULD |
+| F-16 | Plants, areas and tasks can be deleted for good, after a question that says what else goes. Deleting an area keeps its plants, and deleting a repeating task keeps the record of when it was done (D-021) | SHOULD |
 
 ### 2.2 Planned
 
@@ -58,7 +59,6 @@ Approved on 2026-12-24 (D-015), except those marked **[LATER]**.
 
 | ID | Requirement | Level |
 | --- | --- | --- |
-| F-16 | Plants, areas and tasks can be deleted for good, after a question that says what else goes. Deleting an area keeps its plants, and deleting a repeating task keeps the record of when it was done (D-021) | SHOULD |
 | F-17 | The calendar shows real tasks for any month | SHOULD |
 | F-18 | **[LATER]** Users can make their own task categories | MAY |
 | F-19 | **[LATER]** A set of tasks can be saved and added to a plant at once | MAY |

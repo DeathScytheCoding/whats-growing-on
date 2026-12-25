@@ -12,6 +12,7 @@ An open-source gardening planner and task scheduler
   plant it starts that season's tasks.
 - **Growing times:** save how long a plant takes to harvest, when to seed it, and every date you planted it.
 - **Plant log:** record each plant's size, pictures and notes over time.
+- **Deleting:** remove plants, areas and tasks you no longer need. The app says what else goes before you confirm.
 - **Homepage:** see your plants, the tasks due this week and today's weather in one place.
 - **Weather:** a 7-day forecast for your garden from [Open-Meteo](https://open-meteo.com/), with no account needed.
 - **Daily reminders:** get one message a day with everything that needs doing, through your own [ntfy](https://ntfy.sh) server or ntfy.sh.

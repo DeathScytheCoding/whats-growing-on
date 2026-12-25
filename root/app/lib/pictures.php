@@ -4,7 +4,8 @@ declare(strict_types=1);
 // Uploaded pictures. They are kept next to the database, outside the web root,
 // so nginx can't serve or run them. www/picture.php sends them to the browser.
 
-const PICTURE_DIR = '/app/data/pictures';
+// Tests define their own folder first, so they never touch real pictures.
+defined('PICTURE_DIR') || define('PICTURE_DIR', '/app/data/pictures');
 const PICTURE_TYPES = [IMAGETYPE_JPEG, IMAGETYPE_PNG, IMAGETYPE_WEBP];
 const PICTURE_MAX_PIXELS = 64_000_000; // about 256 MB of memory while resizing
 const PICTURE_MAX_SIDE = 1600;

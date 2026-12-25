@@ -12,8 +12,8 @@ Things in this codebase that look wrong or harmless but break something if chang
   The size check is in `lib/pictures.php`.
 - A migration that has run never runs again, so editing one changes nothing for existing users. Add a new numbered file.
   There is no `002`.
-- Deleting a plant's row also deletes its log rows, but not its picture files in `/app/data/pictures`. Whatever deletes plants must
-  call `delete_picture()` for each one.
+- Deleting a plant's row also deletes its log rows, but not its picture files in `/app/data/pictures`. Always delete plants with
+  `delete_plant()` in `lib/deletion.php`, which removes both.
 - A repeating task is one open row in `tasks` plus a completed row for each time it was done, all with the same `series_id`. There
   must never be two open rows in a series. `complete_task()` and `reopen_task()` take care of that, so never change `status` directly.
 - `due_date`, `ends_on` and `status` of repeating tasks are worked out by `reschedule()`. Code that changes a planted date or a plant's
