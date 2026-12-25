@@ -4,13 +4,6 @@
 
 const DB_PATH = '/app/data/whats-growing-on.sqlite';
 
-// Follow the container's TZ setting so "today" means the gardener's today.
-$tz = getenv('TZ');
-if ($tz && in_array($tz, timezone_identifiers_list(DateTimeZone::ALL_WITH_BC), true)) {
-    date_default_timezone_set($tz);
-}
-unset($tz);
-
 /** The one database connection for this request. */
 function db(): PDO
 {
