@@ -28,20 +28,21 @@ The calendar page is still a mock-up. A real one is planned in the [backlog](doc
 ## Installation
 
 ```
-git clone https://github.com/DeathScytheCoding/whats-growing-on.git
-cd whats-growing-on
-docker build -t whats-growing-on .
-docker run -d --name whats-growing-on -p 8080:80 -v whats-growing-on-data:/app/data whats-growing-on
+docker run -d --name whats-growing-on -p 8080:80 -v whats-growing-on-data:/app/data ghcr.io/deathscythecoding/whats-growing-on:latest
 ```
 
-To update, get the new code, build the image again, and replace the container. Your data stays in the volume.
+To update, get the new image and replace the container. Your data stays in the volume.
 
 ```
-git pull
-docker build -t whats-growing-on .
+docker pull ghcr.io/deathscythecoding/whats-growing-on:latest
 docker rm -f whats-growing-on
-docker run -d --name whats-growing-on -p 8080:80 -v whats-growing-on-data:/app/data whats-growing-on
+docker run -d --name whats-growing-on -p 8080:80 -v whats-growing-on-data:/app/data ghcr.io/deathscythecoding/whats-growing-on:latest
 ```
+
+| Image tag | What it is |
+| --- | --- |
+| `latest` | The current version, built each time `main` changes |
+| `nightly` | The next version while it is being developed, built each time a sprint branch changes. It may have bugs, so give it its own volume |
 
 ## Usage
 
@@ -80,6 +81,15 @@ speed up development, so AI has added to that foundation but did not create it.
 
 This project follows [dev-standards](https://github.com/DeathScytheCoding/dev-standards).
 See `AGENTS.md` for how work is planned, written and released here.
+
+To run the app from the code:
+
+```
+git clone https://github.com/DeathScytheCoding/whats-growing-on.git
+cd whats-growing-on
+docker build -t whats-growing-on .
+docker run --rm -p 8080:80 -v whats-growing-on-data:/app/data whats-growing-on
+```
 
 Install the development tools with `composer install && npm install`. They need PHP 8.3 or newer, Composer, and Node.js 22.13 or newer.
 
