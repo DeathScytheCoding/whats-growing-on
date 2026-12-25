@@ -1,4 +1,7 @@
 <?php
+
+declare(strict_types=1);
+
 // The plants page: areas, plants, their tasks and logs, and the forms that change them.
 
 require_once __DIR__ . '/../lib/db.php';

@@ -1,4 +1,7 @@
 <?php
+
+declare(strict_types=1);
+
 // The homepage's "Weather Today" panel. Include it after require_setup().
 require_once __DIR__ . '/preferences.php';
 require_once __DIR__ . '/weather.php';

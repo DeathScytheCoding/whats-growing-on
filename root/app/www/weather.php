@@ -1,4 +1,7 @@
 <?php
+
+declare(strict_types=1);
+
 // The 7-day forecast for the saved location.
 
 require_once __DIR__ . '/../lib/preferences.php';

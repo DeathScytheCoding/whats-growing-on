@@ -1,4 +1,7 @@
 <?php
+
+declare(strict_types=1);
+
 // The navigation bar. Pass the current page's file name, e.g. render_nav('plants.php').
 
 /** Print the navigation bar with the current page marked. */

@@ -1,4 +1,7 @@
 <?php
+
+declare(strict_types=1);
+
 // The forms shared by setup.php and settings.php.
 require_once __DIR__ . '/preferences.php';
 require_once __DIR__ . '/weather.php';

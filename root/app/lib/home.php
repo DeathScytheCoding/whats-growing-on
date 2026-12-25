@@ -1,4 +1,7 @@
 <?php
+
+declare(strict_types=1);
+
 // Data and formatting for the homepage (www/index.php).
 
 require_once __DIR__ . '/db.php';

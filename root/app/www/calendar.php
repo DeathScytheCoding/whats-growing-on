@@ -1,4 +1,9 @@
-<?php // The calendar page: still a mock-up with sample tasks (B-015).?>
+<?php
+
+declare(strict_types=1);
+
+// The calendar page: still a mock-up with sample tasks (B-015).
+?>
 <!doctype html>
 <html lang="en">
   <head>
