@@ -12,7 +12,14 @@ Written by the agent, waiting for the user's approval.
 
 | ID | Backlog item | Detail |
 | --- | --- | --- |
-| — | Nothing here | |
+| B-008 | Plant growing times | Waiting for approval |
+| B-009 | Repeating tasks | Waiting for approval |
+| B-010 | Yearly seeding | Waiting for approval |
+| B-011 | Task categories | Waiting for approval |
+| B-012 | ntfy settings | Waiting for approval |
+| B-013 | Daily ntfy list | Waiting for approval |
+| B-014 | Plant, area and task deletion | Waiting for approval |
+| B-015 | Working calendar | Waiting for approval |
 
 ## Ready
 
@@ -73,7 +80,10 @@ Kept for later, deliberately not planned (for example **[LATER]** spec items). M
 
 | ID | Backlog item | Why deferred |
 | --- | --- | --- |
-| — | Nothing here | |
+| B-016 | Custom categories | Scythe marked it for later |
+| B-017 | Saved task sets | Suggested for later; not confirmed |
+| B-018 | Household Hub task feed | Scythe: only an idea for now |
+| B-019 | Done button on notifications | Suggested for later; not confirmed |
 
 ## Dropped
 

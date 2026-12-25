@@ -23,6 +23,13 @@
 | D-003 | 2026-12-24 | `ideas.md` becomes the backlog: later ideas and Household Hub deferred, the rest proposed | One place for plans, each approved before work starts | User | Accepted | `docs/scrum/` |
 | D-004 | 2026-12-24 | Commits and pull requests carry no AI credit lines, and commits use Scythe's name and email | Required by `AGENTS.md` | User | Accepted | Git history |
 | D-005 | 2026-12-24 | Sprint 01 plan approved; S01-Q1 to S01-Q3 as recommended | Development tools added, function names unchanged for now, 0.2.0 released with this sprint | User | Accepted | Sprint 01 |
+| D-006 | 2026-12-24 | Each repeating task lets the user choose whether its interval counts from when it was last done or from a fixed schedule | Both suit different tasks | User | Accepted | F-12, B-009 |
+| D-007 | 2026-12-24 | A repeating task's end is final: a task not done by the cutoff disappears instead of staying overdue | Care stops mattering once harvest is near | User | Accepted | F-12, AC-10, B-009 |
+| D-008 | 2026-12-24 | The yearly seeding range opens a task each year to mark when the user planted | That date anchors the year's tasks | User | Accepted | F-13, AC-11, B-010 |
+| D-009 | 2026-12-24 | ntfy works with the user's own server and with ntfy.sh | Scythe runs their own server; other people may not | User | Accepted | F-15, B-012 |
+| D-010 | 2026-12-24 | ntfy sends one daily list, not one message for each task | Fewer interruptions | User | Accepted | F-15, AC-12, B-013 |
+| D-011 | 2026-12-24 | Sizes are stored in centimetres and shown in the preferred units | Changing the units setting never changes a stored size | Agent | Accepted | F-5 |
+| D-012 | 2026-12-24 | Initial specification, written from the code and `ideas.md` | The project had no spec | Agent | Proposed | `docs/SPEC.md` |
 
 ## Decision records
 

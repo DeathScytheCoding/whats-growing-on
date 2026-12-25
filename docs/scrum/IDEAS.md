@@ -12,4 +12,4 @@ backlog IDs it became. Processed ideas stay here as a record.
 
 ## Processed
 
-<!-- Example: - Users should be able to sign in → B-001, B-002 -->
+- Everything in the old `ideas.md` → B-008 to B-019
