@@ -2,10 +2,10 @@
 
 | Field | Value |
 | --- | --- |
-| Status | Planned |
+| Status | In progress |
 | Branch | `sprint/01-standards-migration`, cut from `main` at `9b81c45` |
 | Planned | 2026-12-24 |
-| Approved | not yet (record the approval as a decision: D-NNN) |
+| Approved | 2026-12-24 (D-005) |
 | Review passed | not yet |
 | Version | v0.1.8 → v0.2.0 |
 | Points | planned 20 (capacity 20); completed: filled in at the review |
