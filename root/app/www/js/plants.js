@@ -28,4 +28,22 @@ document.querySelectorAll('.modal').forEach((modal) => {
   modal.addEventListener('shown.bs.modal', () => modal.querySelector('input:not([type=hidden])').focus());
 });
 
+// Say that a picture is too large before spending time uploading it.
+document.querySelectorAll('[data-max-bytes]').forEach((input) => {
+  const check = () => {
+    const tooLarge = input.files[0]?.size > Number(input.dataset.maxBytes);
+    input.setCustomValidity(tooLarge ? input.dataset.tooLarge : '');
+  };
+  input.addEventListener('change', check);
+  input.form.addEventListener('reset', () => setTimeout(check));
+});
+
+document.querySelectorAll('[data-confirm]').forEach((form) => {
+  form.addEventListener('submit', (event) => {
+    if (!confirm(form.dataset.confirm)) {
+      event.preventDefault();
+    }
+  });
+});
+
 document.getElementById('open-on-load')?.click();
