@@ -1,4 +1,4 @@
-<?php phpinfo();?>
+<?php require_once __DIR__ . '/../lib/preferences.php'; require_setup(); ?>
 <!doctype html>
 <html lang="en">
   <head>
@@ -19,12 +19,7 @@
     <div "container-fluid">
       <div class="row gx-0">
         <div class="col-2 mx-w-100">
-          <div class="d-flex flex-column align-items-center text-center border-bottom">
-            <h3 class="d-flex align-items-center flex-shrink-0 p-3 link-dark text-decoration-none">Weather Today</h3>
-            <p class="d-flex m-0">Indianapolis, IN</p>
-            <p class="d-flex pt-1 m-0">70°</p>
-            <p class="d-flex">55% Chance of Rain</p>
-          </div>
+<?php require __DIR__ . '/../lib/weather_panel.php'; ?>
           <div class="d-flex flex-column align-items-stretch flex-shrink-0 bg-white mx-w-100" style="width: 100%; margin-bottom: 24px;">
             <a href="" class="d-flex align-items-center flex-shrink-0 p-3 link-dark text-decoration-none border-bottom">
               <span class="fs-5 fw-semibold text-center d-flex align-items-center flex-shrink-0 link-dark text-decoration-none">To-Do This Week</span>

@@ -9,6 +9,7 @@ RUN apk add --no-cache \
     php82-pdo \
     php82-pdo_sqlite \
     php82-sqlite3 \
+    php82-curl \
     php82-json \
     php82-session
 
