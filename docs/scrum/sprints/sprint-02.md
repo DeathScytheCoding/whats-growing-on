@@ -152,7 +152,7 @@ One row per working session. Keep entries short and factual.
 - Some lines in the PHP, SQL and test code were over 120 characters. Changed in `fix: lines over 120 characters`
 
 Container check: a garden was made with the 0.2.0 image, then opened with the new image on the same volume. The three migrations ran,
-the old plant, tasks and log were still there, and 10 invalid forms were tried. Every page opened without PHP errors. Adding,
+the old plant, tasks and log were still there, and 8 invalid forms were refused. Every page opened without PHP errors. Adding,
 planting, completing, reopening and skipping were also done in a browser, at desktop and phone width.
 
 ### Left for the user to verify
