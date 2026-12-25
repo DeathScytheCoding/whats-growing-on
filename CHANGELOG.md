@@ -6,6 +6,23 @@ This project uses [semantic versioning](https://semver.org).
 Versions up to 0.1.8 were written down afterwards, from the commits. Their names in the commits have a leading zero from 0.1.1 on,
 such as "v0.1.08" for 0.1.8.
 
+## [0.3.0] - 2026-12-24
+
+### Added
+
+- Repeating tasks that follow a plant, such as fertilizing from 2 weeks after planting, every 4 weeks, until 1 week before harvest
+- Repeating tasks that start on a date, and tasks that come back every year in a date range
+- A choice for each repeating task to count from when it was last done or to keep fixed dates
+- Days to harvest and seeding dates for each plant. A task to plant it appears when it is time, once or every year
+- Every date a plant was planted, which its repeating tasks count from
+- A seeding category for tasks, and a starting schedule for each category
+- "Skip this year" for tasks with a yearly date range
+- A list of tasks that are waiting or finished
+
+### Changed
+
+- The homepage's to-do list also shows tasks whose date range is open now
+
 ## [0.2.0] - 2026-12-24
 
 ### Added
