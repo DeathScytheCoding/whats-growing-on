@@ -18,7 +18,11 @@ function home_count_plants(?int $areaId = null): int
     return (int) $stmt->fetchColumn();
 }
 
-/** One page of plants with everything their cards and modals show. */
+/**
+ * One page of plants with everything their cards and modals show.
+ *
+ * @return array<int, array<string, mixed>> keyed by plant id
+ */
 function home_plants(int $page, ?int $areaId = null): array
 {
     [$where, $params] = home_plant_filter($areaId);
@@ -75,7 +79,11 @@ function home_count_areas(): int
     )->fetchColumn();
 }
 
-/** One page of areas that hold active plants, with "No area" (id 0) last. */
+/**
+ * One page of areas that hold active plants, with "No area" (id 0) last.
+ *
+ * @return list<array<string, mixed>>
+ */
 function home_areas(int $page): array
 {
     $stmt = db()->prepare(
@@ -112,6 +120,7 @@ function home_areas(int $page): array
     return $areas;
 }
 
+/** An area's name, or null when it does not exist. */
 function home_area_name(int $areaId): ?string
 {
     if ($areaId === 0) {
@@ -125,7 +134,8 @@ function home_area_name(int $areaId): ?string
 
 /**
  * Open tasks that are overdue or due in the next 7 days.
- * Returns [the tasks to list, how many there are in all].
+ *
+ * @return array{list<array<string, mixed>>, int} the tasks to list, and how many there are in all
  */
 function home_week_tasks(): array
 {
@@ -147,6 +157,11 @@ function home_week_tasks(): array
     return [$stmt->fetchAll(), (int) $count->fetchColumn()];
 }
 
+/**
+ * The WHERE condition for active plants in an area, and its values.
+ *
+ * @return array{string, array<string, int>}
+ */
 function home_plant_filter(?int $areaId): array
 {
     $where = "p.status = 'active'";
@@ -185,17 +200,31 @@ function home_past(?string $utc, string $never = 'Never'): string
     }
 }
 
+/**
+ * Whether a task's due date has passed.
+ *
+ * @param array<string, mixed> $task
+ */
 function home_overdue(array $task): bool
 {
     return $task['due_date'] !== null && $task['due_date'] !== '' && $task['due_date'] < date('Y-m-d');
 }
 
+/**
+ * When a task is due, in words, or "No date".
+ *
+ * @param array<string, mixed> $task
+ */
 function home_due(array $task): string
 {
     return home_past($task['due_date'], 'No date');
 }
 
-/** Link to a homepage view, leaving out the parts that are not set. */
+/**
+ * Link to a homepage view, leaving out the parts that are not set.
+ *
+ * @param array<string, int|string|null> $query
+ */
 function home_url(array $query): string
 {
     $query = array_filter($query, fn ($value) => $value !== null);
@@ -204,6 +233,7 @@ function home_url(array $query): string
 
 // Pieces of HTML that the homepage uses more than once.
 
+/** A card's picture, or a placeholder when there is none. */
 function home_picture(?string $file, string $name): void
 {
     if ($file !== null && $file !== '') {
@@ -213,7 +243,11 @@ function home_picture(?string $file, string $name): void
     }
 }
 
-/** Contents of a <dl>: the next task and when it is due. */
+/**
+ * Contents of a <dl>: the next task and when it is due.
+ *
+ * @param array<string, mixed>|null $task
+ */
 function home_next_task(?array $task): void
 {
     ?><dt>Next task</dt><dd><?php
@@ -225,6 +259,11 @@ function home_next_task(?array $task): void
     ?></dd><?php
 }
 
+/**
+ * A plant's height, next task and care dates, and its area if asked for.
+ *
+ * @param array<string, mixed> $plant
+ */
 function home_plant_facts(array $plant, bool $withArea = false): void
 {
     ?><dl class="plant-facts">
@@ -239,6 +278,11 @@ function home_plant_facts(array $plant, bool $withArea = false): void
     </dl><?php
 }
 
+/**
+ * A list of tasks with their dates, or $empty when there are none.
+ *
+ * @param list<array<string, mixed>> $tasks
+ */
 function home_task_list(array $tasks, string $empty): void
 {
     if (!$tasks) {

@@ -1,4 +1,6 @@
 <?php
+// The settings page: changes the saved location and units.
+
 require_once __DIR__ . '/../lib/preferences_form.php';
 require_once __DIR__ . '/../lib/nav.php';
 

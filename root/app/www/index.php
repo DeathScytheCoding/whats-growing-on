@@ -1,4 +1,6 @@
 <?php
+// The homepage: plants or areas, this week's tasks and today's weather.
+
 require_once __DIR__ . '/../lib/preferences.php';
 require_setup();
 

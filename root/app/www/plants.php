@@ -1,4 +1,6 @@
 <?php
+// The plants page: areas, plants, their tasks and logs, and the forms that change them.
+
 require_once __DIR__ . '/../lib/db.php';
 require_once __DIR__ . '/../lib/csrf.php';
 require_once __DIR__ . '/../lib/nav.php';
@@ -28,6 +30,7 @@ function posted(string $key, int $maxLength = 200): ?string
     return $value === '' ? null : $value;
 }
 
+/** A date field from the submitted form as YYYY-MM-DD, or null when left blank. */
 function posted_date(string $key): ?string
 {
     $value = posted($key);
@@ -41,6 +44,11 @@ function posted_date(string $key): ?string
     return $value;
 }
 
+/**
+ * One row of a table, or null when it does not exist.
+ *
+ * @return array<string, mixed>|null
+ */
 function find_row(string $table, int $id): ?array
 {
     // $table is always one of this file's own literals, never user input.
@@ -62,7 +70,11 @@ function posted_reference(string $key, string $table): ?int
     return $id;
 }
 
-/** Insert a row, or update it when $id is set. Returns the row's id. */
+/**
+ * Insert a row, or update it when $id is set. Returns the row's id.
+ *
+ * @param array<string, float|int|string|null> $values column names and their new values
+ */
 function save_row(string $table, int $id, array $values): int
 {
     $columns = array_keys($values);
@@ -94,7 +106,12 @@ function posted_size(string $key, int|float|null $saved): ?float
     return parse_size($typed) ?? throw new FormError('Please enter each size as a number.');
 }
 
-/** One of this plant's log entries. */
+/**
+ * One of this plant's log entries.
+ *
+ * @return array<string, mixed>
+ * @throws FormError when the plant has no such entry
+ */
 function find_entry(int $id, ?int $plantId): array
 {
     $entry = find_row('plant_checkins', $id);
@@ -139,6 +156,7 @@ function save_entry(int $id, ?int $plantId): void
     }
 }
 
+/** Delete a log entry and its picture. */
 function delete_entry(int $id, ?int $plantId): void
 {
     $entry = find_entry($id, $plantId);
@@ -146,6 +164,7 @@ function delete_entry(int $id, ?int $plantId): void
     delete_picture($entry['image_path']);
 }
 
+/** Mark a task as completed, and update its plant's care date. */
 function complete_task(int $id): void
 {
     $now = gmdate('Y-m-d H:i:s');
@@ -162,6 +181,7 @@ function complete_task(int $id): void
     db()->commit();
 }
 
+/** Undo complete_task(), putting back the plant's earlier care date. */
 function reopen_task(int $id): void
 {
     db()->beginTransaction();
@@ -182,11 +202,17 @@ function reopen_task(int $id): void
     db()->commit();
 }
 
+/**
+ * Link to a view of this page.
+ *
+ * @param array<string, int|string> $params
+ */
 function page_url(array $params = []): string
 {
     return 'plants.php' . ($params ? '?' . http_build_query($params) : '');
 }
 
+/** A stored date in words, or an empty string when there is none. */
 function show_date(?string $date): string
 {
     return $date ? date('M j, Y', strtotime($date)) : '';
@@ -198,7 +224,11 @@ function show_timestamp(?string $utc): string
     return $utc ? date('M j, Y', strtotime($utc . ' UTC')) : 'Not yet';
 }
 
-/** Attributes for a button that opens a form filled with $values. */
+/**
+ * Attributes for a button that opens a form filled with $values.
+ *
+ * @param array<string, mixed> $values
+ */
 function opens_form(string $form, array $values = []): string
 {
     $json = json_encode((object) $values, JSON_INVALID_UTF8_SUBSTITUTE);
@@ -569,7 +599,11 @@ $newTask = $plant ? ['plant_id' => $plant['id']] : [];
     </div>
 
 <?php
-/** Opening and closing markup shared by the forms. */
+/**
+ * The opening markup shared by the forms. Close it with form_end().
+ *
+ * @param array<string, int> $view the view to come back to after saving
+ */
 function form_start(string $form, string $csrf, array $view): void
 {
     ?>
@@ -588,6 +622,7 @@ function form_start(string $form, string $csrf, array $view): void
 <?php
 }
 
+/** The closing markup shared by the forms. */
 function form_end(): void
 {
     ?>

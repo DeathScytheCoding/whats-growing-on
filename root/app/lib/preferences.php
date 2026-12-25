@@ -1,12 +1,18 @@
 <?php
+// The saved location and units, and the check that first-time setup is done.
 require_once __DIR__ . '/db.php';
 
-/** The saved preferences, or null when first-time setup has not been done. */
+/**
+ * The saved preferences, or null when first-time setup has not been done.
+ *
+ * @return array<string, mixed>|null location_name, latitude, longitude and units
+ */
 function preferences(): ?array
 {
     return db()->query('SELECT location_name, latitude, longitude, units FROM preferences WHERE id = 1')->fetch() ?: null;
 }
 
+/** Save the location and units, and forget the forecast for the old ones. */
 function save_preferences(string $name, float $latitude, float $longitude, string $units): void
 {
     $db = db();
@@ -29,7 +35,11 @@ function require_setup(): void
     }
 }
 
-/** Check a location sent by a form. Returns [name, latitude, longitude], or null if it is not valid. */
+/**
+ * Check a location sent by a form.
+ *
+ * @return array{string, float, float}|null name, latitude and longitude, or null if it is not valid
+ */
 function parse_location(mixed $name, mixed $latitude, mixed $longitude): ?array
 {
     if (!is_string($name) || !is_numeric($latitude) || !is_numeric($longitude)) {

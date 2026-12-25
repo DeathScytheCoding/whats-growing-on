@@ -7,7 +7,11 @@ const WEATHER_FRESH_SECONDS = 1800;      // reuse a forecast for 30 minutes
 const WEATHER_RETRY_SECONDS = 120;       // after a failure, wait before asking again
 const WEATHER_MAX_AGE_SECONDS = 21600;   // never show a forecast older than 6 hours
 
-/** GET a JSON object. Returns null on any failure, and logs why. */
+/**
+ * GET a JSON object. Returns null on any failure, and logs why.
+ *
+ * @return array<string, mixed>|null
+ */
 function http_get_json(string $url): ?array
 {
     $curl = curl_init($url);
@@ -29,6 +33,8 @@ function http_get_json(string $url): ?array
 /**
  * Places matching a town name or postal code, each with label, latitude and longitude.
  * Returns null when the search service cannot be reached.
+ *
+ * @return list<array{label: string, latitude: float|int, longitude: float|int}>|null
  */
 function search_places(string $query): ?array
 {
@@ -54,6 +60,9 @@ function search_places(string $query): ?array
 /**
  * Weather for the saved location, or null when there is none to show.
  * Keys: current, days (today first), degree, amount, fetched_at, stale.
+ *
+ * @param array<string, mixed> $prefs
+ * @return array<string, mixed>|null
  */
 function get_weather(array $prefs): ?array
 {
@@ -114,6 +123,12 @@ function get_weather(array $prefs): ?array
     ];
 }
 
+/**
+ * Ask Open-Meteo for a 7-day forecast. Returns null when it has none to give.
+ *
+ * @param array<string, mixed> $prefs
+ * @return array<string, mixed>|null
+ */
 function fetch_forecast(array $prefs): ?array
 {
     $imperial = $prefs['units'] === 'imperial';
@@ -182,6 +197,7 @@ function weather_age(int $fetchedAt): string
     return $hours === 1 ? '1 hour ago' : "$hours hours ago";
 }
 
+/** The link to Open-Meteo that its licence asks for. */
 function weather_credit(): string
 {
     return '<a class="small text-secondary" href="https://open-meteo.com/">Weather data by Open-Meteo.com</a>';

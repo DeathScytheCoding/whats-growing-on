@@ -10,11 +10,13 @@ const PICTURE_MAX_SIDE = 1600;
 /** A problem with an uploaded picture, worded for the user. */
 class PictureError extends Exception {}
 
+/** The largest picture that PHP accepts, in bytes. */
 function picture_max_bytes(): int
 {
     return ini_parse_quantity(ini_get('upload_max_filesize'));
 }
 
+/** The message for a picture over the size limit. */
 function picture_too_large(): string
 {
     return 'That picture is too large. The limit is ' . intdiv(picture_max_bytes(), 1024 * 1024) . ' MB.';
@@ -24,6 +26,8 @@ function picture_too_large(): string
  * Save the picture sent in a form's file field. Returns its file name, or null if none was chosen.
  * It is redrawn as a new JPEG, so nothing else in the upload is kept, including the GPS position
  * that phones add to photos.
+ *
+ * @throws PictureError when the upload is not a usable picture or cannot be saved
  */
 function save_uploaded_picture(string $field): ?string
 {
@@ -51,7 +55,11 @@ function save_uploaded_picture(string $field): ?string
     return $name;
 }
 
-/** Load a picture, shrunk to PICTURE_MAX_SIDE and turned the right way up. */
+/**
+ * Load a picture, shrunk to PICTURE_MAX_SIDE and turned the right way up.
+ *
+ * @throws PictureError when the file is not a readable picture
+ */
 function read_picture(string $path): GdImage
 {
     [$width, $height, $type] = @getimagesize($path) ?: [0, 0, 0];
@@ -101,6 +109,7 @@ function picture_file(?string $name): ?string
     return is_file($path) ? $path : null;
 }
 
+/** Delete a saved picture, if there is one. */
 function delete_picture(?string $name): void
 {
     $path = picture_file($name);
@@ -109,6 +118,7 @@ function delete_picture(?string $name): void
     }
 }
 
+/** The address that shows a saved picture. */
 function picture_url(string $name): string
 {
     return 'picture.php?' . http_build_query(['file' => $name]);

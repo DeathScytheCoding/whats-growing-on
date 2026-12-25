@@ -7,6 +7,8 @@ require_once __DIR__ . '/csrf.php';
 /**
  * Save a submitted form. On success, redirects to $next; otherwise returns the problem to show.
  * Anything the form leaves out keeps its saved value.
+ *
+ * @param array<string, mixed>|null $prefs
  */
 function handle_preferences_post(?array $prefs, string $next): string
 {
@@ -37,6 +39,7 @@ function handle_preferences_post(?array $prefs, string $next): string
     exit;
 }
 
+/** The choice between imperial and metric units. */
 function render_units(?string $selected): void
 {
     foreach (['imperial' => 'Imperial (°F, inches)', 'metric' => 'Metric (°C, millimetres)'] as $value => $label) { ?>

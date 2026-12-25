@@ -1,6 +1,7 @@
 <?php
 // The navigation bar. Pass the current page's file name, e.g. render_nav('plants.php').
 
+/** Print the navigation bar with the current page marked. */
 function render_nav(string $current): void
 {
     $link = function (string $file, string $label) use ($current): void {

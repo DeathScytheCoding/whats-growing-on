@@ -1,4 +1,6 @@
 <?php
+// First-time setup: asks for the location and units once.
+
 require_once __DIR__ . '/../lib/preferences_form.php';
 
 if (preferences() !== null) {
