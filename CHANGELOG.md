@@ -6,6 +6,30 @@ This project uses [semantic versioning](https://semver.org).
 Versions up to 0.1.8 were written down afterwards, from the commits. Their names in the commits have a leading zero from 0.1.1 on,
 such as "v0.1.08" for 0.1.8.
 
+## [0.2.0] - 2026-12-24
+
+### Added
+
+- First-time setup, which asks for your location and units, and a settings page to change them
+- Live weather on the homepage, and a 7-day forecast page
+- A homepage with your real plants or areas, 8 to a page, and pop-ups with each plant's and task's details
+- The tasks due this week in the homepage sidebar
+- Areas, plants and tasks that you can add and edit on the plants page, and tasks that you can complete and reopen
+- A log for each plant with its sizes, pictures and notes
+
+### Changed
+
+- Areas are a sidebar on the plants page instead of a page of their own
+- Tasks are on the plants page, and are due on a day without a time
+
+### Fixed
+
+- The Docker image builds again with the current LinuxServer nginx image
+
+### Removed
+
+- The separate to-do page
+
 ## [0.1.8] - 2026-03-14
 
 ### Added
