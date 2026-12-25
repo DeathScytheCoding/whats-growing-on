@@ -27,7 +27,8 @@ Problems that come up again, and the way around them.
 
 - PDO's `execute([...])` binds every value as text. SQLite never matches text with the result of an expression such as
   `COALESCE(location_id, 0)`, so write `CAST(? AS INTEGER)` there.
-- `FROM lscr.io/linuxserver/nginx:latest` moves to new Alpine and PHP versions. It dropped the `php82` packages once, which broke the
+- Keep the base image on `ghcr.io`. The same image on `lscr.io` answers builds on GitHub with 429, too many requests.
+- `FROM ghcr.io/linuxserver/nginx:latest` moves to new Alpine and PHP versions. It dropped the `php82` packages once, which broke the
   build. Use the PHP that the base image runs, on `127.0.0.1:9000`, and add no PHP packages.
 - PHP-CS-Fixer never adds `declare(strict_types=1)` to a file that contains HTML, and does not report it as missing. Add it by hand to
   every new page.

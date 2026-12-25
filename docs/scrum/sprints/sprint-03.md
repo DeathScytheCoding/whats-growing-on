@@ -129,7 +129,7 @@ One row per working session. Keep entries short and factual.
 | Check | Result | Notes |
 | --- | --- | --- |
 | Acceptance criteria, every item | Pass | Each one checked by a test, and the main flows in the built container |
-| Test suite | Pass | 159 tests, 451 assertions |
+| Test suite | Pass | 160 tests, 452 assertions |
 | Formatter | Pass | PHP-CS-Fixer, ESLint and shfmt have nothing to change |
 | Linter | Pass | PHPStan level 6, ESLint and ShellCheck report nothing |
 | Full diff read (style, debug code, secrets) | Pass | New HTML has some lines over 120 characters, like the rest, which is B-021 |
@@ -141,7 +141,11 @@ One row per working session. Keep entries short and factual.
 
 ### Problems found and fixed
 
-- none
+Found by the checks and the automatic review on the pull request, after the first review:
+
+- Deleting a completed one-time task lost its date when a later one was reopened. Fixed in `fix(tasks): lost care date after deleting a
+  task`, with a second migration, `008`
+- GitHub could not download the base image from `lscr.io`. Fixed in `fix(docker): refused image builds`
 
 Container check: a garden made with the 0.3.0 image was opened with the new image on the same volume, and its plants, tasks, log and
 pictures were still there. A real ntfy server that needs a token ran beside it. The list arrived once after that server had been off,

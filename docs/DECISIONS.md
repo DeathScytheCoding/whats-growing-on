@@ -45,6 +45,7 @@
 | D-025 | 2026-12-25 | AI credit lines are allowed in this project's commits and pull requests. The rule against them is removed from `AGENTS.md`, including its FIXED sections, and from the commit hook | Scythe: "credits are ok for this project" | User | Accepted | `AGENTS.md`, `.githooks/commit-msg`, K-002 |
 | D-026 | 2026-12-25 | The agent opens and merges the image publishing and sprint 03 pull requests, this once | Scythe asked for it. Later sprints are merged by the user again | User | Accepted | Sprint 03 |
 | D-027 | 2026-12-25 | GitHub publishes the Docker image to ghcr.io: `nightly` when a sprint branch changes, and `latest` when `main` does | Scythe asked for it outside a sprint, so that nobody has to build the image | User | Accepted | `.github/workflows/image.yml` |
+| D-028 | 2026-12-25 | The base image comes from `ghcr.io/linuxserver/nginx` instead of `lscr.io/linuxserver/nginx` | It is the same image (same digest) from the same publisher. `lscr.io` refused every image build on GitHub with "too many requests" | Agent | Accepted | `Dockerfile` |
 
 ## Decision records
 
